@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    日志配置（公共模块）
+    - 控制台输出：答辩演示用
+    - 文件输出：logs/campus-cms.log，按天滚动，保留 15 天
+-->
+<configuration>
+
+    <property name="LOG_DIR" value="${catalina.base:-.}/logs"/>
+    <property name="PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{40} - %msg%n"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/campus-cms.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/campus-cms.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>15</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 业务包：DEBUG 级别，方便看 SQL 与参数 -->
+    <logger name="com.campus.cms" level="DEBUG"/>
+
+    <!-- MyBatis 的 Mapper 接口日志：DEBUG 会打印 SQL、参数、影响行数 -->
+    <logger name="com.campus.cms.mapper" level="DEBUG"/>
+
+    <!-- Druid 连接池的周期性状态日志太吵，压到 WARN -->
+    <logger name="com.alibaba.druid" level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<!--
+    MyBatis 全局设置（公共模块）
+    数据源、事务、Mapper 扫描都在 SpringConfig 里，这里只放行为开关。
+
+    注意：本文件不要写 <mappers>，Mapper 由 SpringConfig 的 mapperLocations 统一加载，
+    重复配置会报 "already contains value for ..." 错误。
+-->
+<configuration>
+
+    <settings>
+        <!-- 数据库下划线字段自动映射到实体驼峰属性：create_time -> createTime -->
+        <setting name="mapUnderscoreToCamelCase" value="true"/>
+
+        <!-- 查询结果为 null 的字段也调用 setter，避免前端拿到 undefined -->
+        <setting name="callSettersOnNulls" value="true"/>
+
+        <!-- 控制台打印执行的 SQL，便于答辩时演示「SQL 实际长什么样」 -->
+        <setting name="logImpl" value="SLF4J"/>
+
+        <!-- 允许返回自增主键，插入后实体能拿到 id -->
+        <setting name="useGeneratedKeys" value="true"/>
+
+        <!-- 一级缓存默认开启；二级缓存本项目不用（跨会话缓存需要考虑失效，徒增复杂度） -->
+        <setting name="cacheEnabled" value="false"/>
+
+        <!-- 延迟加载关闭：本项目关联查询都走显式 SQL，不需要代理对象 -->
+        <setting name="lazyLoadingEnabled" value="false"/>
+    </settings>
+
+</configuration>
