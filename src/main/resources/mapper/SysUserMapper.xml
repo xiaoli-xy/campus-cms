@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    用户相关 SQL（公共模块）
+    namespace 必须与 Mapper 接口全限定名完全一致，写错会在启动时抛
+    "Invalid bound statement (not found)"，这是 SSM 整合最常踩的坑。
+-->
+<mapper namespace="com.campus.cms.mapper.SysUserMapper">
+
+    <!-- 用户表字段：统一用 resultMap 映射，避免列名与属性名不一致时踩坑 -->
+    <resultMap id="userMap" type="com.campus.cms.entity.SysUser">
+        <id column="user_id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="salt" property="salt"/>
+        <result column="real_name" property="realName"/>
+        <result column="email" property="email"/>
+        <result column="avatar" property="avatar"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!--
+        登录查询：按账号取用户（含密码哈希与盐）。
+        提示：这里不过滤 deleted，因为登录失败要区分「账号不存在」与「账号已注销」；
+        真正判断放在 Service 里，并在 SQL 里显式带 deleted = 0，避免已删除账号还能登录。
+    -->
+    <select id="selectByUsername" resultMap="userMap">
+        SELECT user_id, username, password, salt, real_name, email, avatar,
+               status, create_time, update_time, deleted
+        FROM sys_user
+        WHERE username = #{username}
+          AND deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 用户的角色编码：用户 → 用户角色 → 角色 -->
+    <select id="selectRoleCodesByUserId" resultType="java.lang.String">
+        SELECT r.role_code
+        FROM sys_user_role ur
+                 INNER JOIN sys_role r ON r.role_id = ur.role_id
+        WHERE ur.user_id = #{userId}
+    </select>
+
+    <!--
+        用户的权限编码：用户 → 用户角色 → 角色权限 → 权限
+        三表连接 + DISTINCT，一次取回该用户的全部权限码。
+        一个用户挂多个角色时，权限取并集。
+    -->
+    <select id="selectPermCodesByUserId" resultType="java.lang.String">
+        SELECT DISTINCT p.perm_code
+        FROM sys_user_role ur
+                 INNER JOIN sys_role_permission rp ON rp.role_id = ur.role_id
+                 INNER JOIN sys_permission p ON p.perm_id = rp.perm_id
+        WHERE ur.user_id = #{userId}
+    </select>
+
+</mapper>
