@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.cms.mapper.CmsArticleTagMapper">
+
+    <select id="selectTagIdsByArticle" resultType="long">
+        SELECT tag_id
+        FROM cms_article_tag
+        WHERE article_id = #{articleId}
+    </select>
+
+    <delete id="deleteByArticleAndTag">
+        DELETE FROM cms_article_tag
+        WHERE article_id = #{articleId}
+          AND tag_id = #{tagId}
+    </delete>
+
+</mapper>

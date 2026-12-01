@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.cms.mapper.CmsTagMapper">
+
+    <resultMap id="tagMap" type="com.campus.cms.entity.CmsTag">
+        <id column="tag_id" property="tagId"/>
+        <result column="tag_name" property="tagName"/>
+        <result column="tag_color" property="tagColor"/>
+        <result column="use_count" property="useCount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 标签云：启用标签按引用次数降序 -->
+    <select id="selectCloud" resultType="java.util.Map">
+        SELECT t.tag_id    AS tagId,
+               t.tag_name  AS tagName,
+               t.tag_color AS tagColor,
+               t.use_count AS useCount
+        FROM cms_tag t
+        WHERE t.status = 1
+        ORDER BY t.use_count DESC, t.tag_id ASC
+    </select>
+
+    <select id="selectByName" resultMap="tagMap">
+        SELECT *
+        FROM cms_tag
+        WHERE tag_name = #{tagName}
+        LIMIT 1
+    </select>
+
+    <!--
+        综合检索：关键词命中标题/摘要/正文，可叠加标签、栏目过滤。
+        只返回已发布（status = 3）、未删除文章；标签关联走 cms_article_tag。
+    -->
+    <sql id="searchWhere">
+        WHERE art.status = 3
+          AND art.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (art.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR art.summary LIKE CONCAT('%', #{keyword}, '%')
+                 OR art.content LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="categoryId != null">
+            AND art.category_id = #{categoryId}
+        </if>
+        <if test="tagId != null">
+            AND EXISTS (SELECT 1 FROM cms_article_tag at
+                        WHERE at.article_id = art.article_id AND at.tag_id = #{tagId})
+        </if>
+    </sql>
+
+    <select id="selectSearch" resultType="java.util.Map">
+        SELECT art.article_id   AS articleId,
+               art.title        AS title,
+               art.summary      AS summary,
+               art.cover_url    AS coverUrl,
+               art.view_count   AS viewCount,
+               art.publish_time AS publishTime,
+               cat.category_name AS categoryName,
+               (SELECT GROUP_CONCAT(t.tag_name SEPARATOR '、')
+                  FROM cms_article_tag at
+                  INNER JOIN cms_tag t ON t.tag_id = at.tag_id
+                 WHERE at.article_id = art.article_id) AS tags
+        FROM cms_article art
+                 LEFT JOIN cms_category cat ON cat.category_id = art.category_id
+        <include refid="searchWhere"/>
+        ORDER BY art.is_top DESC, art.publish_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_article art
+        <include refid="searchWhere"/>
+    </select>
+
+</mapper>

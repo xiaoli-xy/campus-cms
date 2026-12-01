@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.cms.mapper.CmsDownloadApplyMapper">
+
+    <resultMap id="applyMap" type="com.campus.cms.entity.CmsDownloadApply">
+        <id column="apply_id" property="applyId"/>
+        <result column="attachment_id" property="attachmentId"/>
+        <result column="applicant_id" property="applicantId"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="expire_time" property="expireTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="applyWhere">
+        WHERE 1 = 1
+        <if test="status != null">
+            AND a.status = #{status}
+        </if>
+        <if test="applicantId != null">
+            AND a.applicant_id = #{applicantId}
+        </if>
+    </sql>
+
+    <select id="selectApplyPage" resultType="java.util.Map">
+        SELECT a.apply_id        AS applyId,
+               a.attachment_id   AS attachmentId,
+               a.applicant_id    AS applicantId,
+               a.reason          AS reason,
+               a.status          AS status,
+               a.expire_time     AS expireTime,
+               a.create_time     AS createTime,
+               att.origin_name   AS attachmentName,
+               applicant.username AS applicantName,
+               approver.username  AS approverName
+        FROM cms_download_apply a
+                 LEFT JOIN cms_attachment att ON att.attachment_id = a.attachment_id
+                 LEFT JOIN sys_user applicant ON applicant.user_id = a.applicant_id
+                 LEFT JOIN sys_user approver ON approver.user_id = a.approver_id
+        <include refid="applyWhere"/>
+        ORDER BY a.apply_id DESC
+    </select>
+
+    <select id="countApplyPage" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_download_apply a
+        <include refid="applyWhere"/>
+    </select>
+
+    <!-- 校验有效授权：已通过且未过期 -->
+    <select id="selectValidApply" resultMap="applyMap">
+        SELECT *
+        FROM cms_download_apply
+        WHERE attachment_id = #{attachmentId}
+          AND applicant_id = #{userId}
+          AND status = 1
+          AND expire_time > NOW()
+        ORDER BY expire_time DESC
+        LIMIT 1
+    </select>
+
+</mapper>
