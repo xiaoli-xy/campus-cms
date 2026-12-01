@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    最小化的 web.xml（公共模块）
+
+    这里只做一件事：指定所有 JSP 的页面编码为 UTF-8。
+
+    为什么必须有它：JSP 的 pageEncoding 指令只对"声明它的那个文件"生效，
+    被 <%@ include %> 静态包含进来的片段（如 common/layout-top.jsp）沿用容器默认编码
+    ISO-8859-1，里面的中文就会变成乱码。用 jsp-property-group 统一声明后，
+    所有 *.jsp（含被包含的片段）都按 UTF-8 解码。
+
+    注意：本工程用 Servlet 3.0 注解方式初始化（WebInit），
+    没有在这里配置任何 Servlet / Filter，web.xml 只承担编码声明的作用。
+-->
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+                             http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
+         version="4.0">
+
+    <display-name>campus-cms</display-name>
+
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+            <trim-directive-whitespaces>true</trim-directive-whitespaces>
+        </jsp-property-group>
+    </jsp-config>
+
+</web-app>
