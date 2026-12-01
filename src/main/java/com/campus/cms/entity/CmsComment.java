@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 评论表。
+ * 评论表
  *
  * <p>对应数据表 {@code cms_comment}。
  */

@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 评论表数据访问。
+ * 评论表数据访问
  *
  * <p>通用 CRUD 由 MyBatis-Plus 的 {@link BaseMapper} 提供；
  * 带作者名称的列表 SQL 写在 resources/mapper/CmsCommentMapper.xml 中。

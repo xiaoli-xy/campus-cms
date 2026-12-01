@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 评论举报单数据访问。
+ * 评论举报单数据访问
  *
  * <p>通用 CRUD 由 MyBatis-Plus 的 {@link BaseMapper} 提供；
  * 带关联名称的列表 SQL 写在 resources/mapper/CmsCommentReportMapper.xml 中。

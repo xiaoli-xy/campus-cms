@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 评论举报单表。
+ * 评论举报单表
  *
  * <p>对应数据表 {@code cms_comment_report}。
  */
