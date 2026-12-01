@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<!-- 评论 SQL（甲·M2  评论互动管理） -->
+<!-- 评论 SQL（甲·M2 评论互动管理） -->
 <mapper namespace="com.campus.cms.mapper.CmsCommentMapper">
 
     <resultMap id="commentMap" type="com.campus.cms.entity.CmsComment">
