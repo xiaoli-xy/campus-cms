@@ -17,6 +17,7 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -57,17 +58,36 @@ public class SpringMvcConfig implements WebMvcConfigurer {
      * 把 session 里的登录用户放进 ThreadLocal，
      * 之后的权限切面（{@code PermissionAspect}）和日志切面才拿得到当前用户。
      * 两个拦截器注册顺序即为执行顺序。
+     *
+     * <p>页面路径（{@code /index}、{@code /category} …）同样需要登录，
+     * 未登录时重定向到登录页；接口路径返回 401 JSON。
      */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new UserContextInterceptor())
-                .addPathPatterns("/api/**")
+                .addPathPatterns("/api/**", "/index", "/category", "/article/**",
+                        "/audit", "/comment", "/attachment", "/search", "/log")
                 .order(1);
 
         registry.addInterceptor(new LoginInterceptor())
-                .addPathPatterns("/api/**")
-                .excludePathPatterns("/api/user/login", "/api/user/register")
+                .addPathPatterns("/api/**", "/index", "/category", "/article/**",
+                        "/audit", "/comment", "/attachment", "/search", "/log")
+                .excludePathPatterns("/api/user/login", "/api/user/register", "/login")
                 .order(2);
+    }
+
+    /**
+     * JSP 视图解析器：页面放在 {@code /WEB-INF/views/} 下，后缀 {@code .jsp}。
+     *
+     * <p>放在 WEB-INF 里是为了禁止浏览器直接访问 JSP 源码路径，
+     * 只能通过 Controller 转发进入。
+     */
+    @Bean
+    public InternalResourceViewResolver viewResolver() {
+        InternalResourceViewResolver resolver = new InternalResourceViewResolver();
+        resolver.setPrefix("/WEB-INF/views/");
+        resolver.setSuffix(".jsp");
+        return resolver;
     }
 
     /**
