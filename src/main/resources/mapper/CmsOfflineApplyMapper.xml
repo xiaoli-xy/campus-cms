@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 下线申请 SQL（乙·M3 审核与发布流转）  -->
+<mapper namespace="com.campus.cms.mapper.CmsOfflineApplyMapper">
+
+    <resultMap id="applyMap" type="com.campus.cms.entity.CmsOfflineApply">
+        <id column="apply_id" property="applyId"/>
+        <result column="article_id" property="articleId"/>
+        <result column="applicant_id" property="applicantId"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approve_opinion" property="approveOpinion"/>
+        <result column="approve_time" property="approveTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="article_title" property="articleTitle"/>
+        <result column="applicant_name" property="applicantName"/>
+        <result column="approver_name" property="approverName"/>
+    </resultMap>
+
+    <sql id="applyWhere">
+        <where>
+            <if test="status != null">o.status = #{status}</if>
+        </where>
+    </sql>
+
+    <select id="selectApplyList" resultMap="applyMap">
+        SELECT o.apply_id, o.article_id, o.applicant_id, o.reason, o.status,
+               o.approver_id, o.approve_opinion, o.approve_time, o.create_time,
+               a.title AS article_title,
+               ua.username AS applicant_name,
+               ub.username AS approver_name
+        FROM cms_offline_apply o
+                 LEFT JOIN cms_article a ON a.article_id = o.article_id
+                 LEFT JOIN sys_user ua ON ua.user_id = o.applicant_id
+                 LEFT JOIN sys_user ub ON ub.user_id = o.approver_id
+        <include refid="applyWhere"/>
+        ORDER BY o.status ASC, o.create_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countApplyList" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_offline_apply o
+        <include refid="applyWhere"/>
+    </select>
+
+</mapper>
