@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    文章相关 SQL
+    注意：
+      1. namespace 必须与接口全限定名一致
+      2. 逻辑删除字段 deleted 需要手动在 where 里加条件（自定义 SQL 不走 MyBatis-Plus 的自动拼接）
+-->
+<mapper namespace="com.campus.cms.mapper.CmsArticleMapper">
+
+    <resultMap id="articleMap" type="com.campus.cms.entity.CmsArticle">
+        <id column="article_id" property="articleId"/>
+        <result column="title" property="title"/>
+        <result column="summary" property="summary"/>
+        <result column="cover_url" property="coverUrl"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="author_id" property="authorId"/>
+        <result column="status" property="status"/>
+        <result column="is_top" property="isTop"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="version" property="version"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+        <!-- 关联查询字段 -->
+        <result column="category_name" property="categoryName"/>
+        <result column="author_name" property="authorName"/>
+        <result column="tag_names" property="tagNames"/>
+    </resultMap>
+
+    <!-- 复用查询条件：列表与计数必须完全一致，否则分页总数会与实际条数对不上 -->
+    <sql id="articleWhere">
+        <where>
+            a.deleted = 0
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR a.summary LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="categoryId != null">
+                AND a.category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+            <if test="authorId != null">
+                AND a.author_id = #{authorId}
+            </if>
+        </where>
+    </sql>
+
+    <!--
+        文章列表：LEFT JOIN 栏目与作者，一次取回全部展示字段。
+        标签名用 GROUP_CONCAT 聚合，避免为每篇文章再查一次标签（N+1）。
+        排序字段用 choose 做白名单，绝不用 ${} 直接拼字符串（SQL 注入）。
+    -->
+    <select id="selectArticleList" resultMap="articleMap">
+        SELECT a.article_id, a.title, a.summary, a.cover_url, a.category_id, a.author_id,
+               a.status, a.is_top, a.view_count, a.version, a.publish_time,
+               a.create_time, a.update_time, a.deleted,
+               c.category_name   AS category_name,
+               u.username        AS author_name,
+               (SELECT GROUP_CONCAT(t.tag_name ORDER BY t.tag_id SEPARATOR ',')
+                FROM cms_article_tag at2
+                         INNER JOIN cms_tag t ON t.tag_id = at2.tag_id
+                WHERE at2.article_id = a.article_id) AS tag_names
+        FROM cms_article a
+                 LEFT JOIN cms_category c ON c.category_id = a.category_id
+                 LEFT JOIN sys_user u ON u.user_id = a.author_id
+        <include refid="articleWhere"/>
+        <choose>
+            <when test="sortField == 'viewCount'">
+                ORDER BY a.view_count <if test="asc">ASC</if><if test="!asc">DESC</if>
+            </when>
+            <when test="sortField == 'publishTime'">
+                ORDER BY a.publish_time <if test="asc">ASC</if><if test="!asc">DESC</if>
+            </when>
+            <when test="sortField == 'title'">
+                ORDER BY a.title <if test="asc">ASC</if><if test="!asc">DESC</if>
+            </when>
+            <otherwise>
+                ORDER BY a.is_top DESC, a.create_time DESC, a.article_id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countArticleList" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_article a
+        <include refid="articleWhere"/>
+    </select>
+
+    <!-- 按栏目聚合：一次 GROUP BY 替代 N 次 count -->
+    <select id="countGroupByCategory" resultType="java.util.Map">
+        SELECT category_id AS categoryId, COUNT(*) AS cnt
+        FROM cms_article
+        WHERE deleted = 0
+        GROUP BY category_id
+    </select>
+
+    <!-- 浏览量自增：交给数据库做原子加法，避免并发覆盖 -->
+    <update id="increaseViewCount">
+        UPDATE cms_article
+        SET view_count = view_count + 1
+        WHERE article_id = #{articleId}
+    </update>
+
+    <!-- 按状态聚合：首页看板一次查询拿到 6 种状态的数量 -->
+    <select id="countGroupByStatus" resultType="java.util.Map">
+        SELECT status, COUNT(*) AS cnt
+        FROM cms_article
+        WHERE deleted = 0
+        GROUP BY status
+    </select>
+
+    <!-- ============ 检索（只暴露已发布内容） ============ -->
+
+    <sql id="publishedColumns">
+        a.article_id, a.title, a.summary, a.cover_url, a.category_id, a.author_id,
+        a.status, a.is_top, a.view_count, a.version, a.publish_time,
+        a.create_time, a.update_time, a.deleted,
+        c.category_name AS category_name,
+        u.username AS author_name,
+        (SELECT GROUP_CONCAT(t.tag_name ORDER BY t.tag_id SEPARATOR ',')
+         FROM cms_article_tag at2
+                  INNER JOIN cms_tag t ON t.tag_id = at2.tag_id
+         WHERE at2.article_id = a.article_id) AS tag_names
+    </sql>
+
+    <select id="selectByTag" resultMap="articleMap">
+        SELECT <include refid="publishedColumns"/>
+        FROM cms_article a
+                 INNER JOIN cms_article_tag at3 ON at3.article_id = a.article_id
+                 LEFT JOIN cms_category c ON c.category_id = a.category_id
+                 LEFT JOIN sys_user u ON u.user_id = a.author_id
+        WHERE a.deleted = 0
+          AND a.status = 3
+          AND at3.tag_id = #{tagId}
+        ORDER BY a.is_top DESC, a.publish_time DESC, a.article_id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByTag" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_article a
+                 INNER JOIN cms_article_tag at3 ON at3.article_id = a.article_id
+        WHERE a.deleted = 0
+          AND a.status = 3
+          AND at3.tag_id = #{tagId}
+    </select>
+
+    <sql id="searchWhere">
+        WHERE a.deleted = 0
+          AND a.status = 3
+        <if test="keyword != null and keyword != ''">
+            AND (a.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR a.summary LIKE CONCAT('%', #{keyword}, '%')
+                 OR a.content LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </sql>
+
+    <select id="searchKeywords" resultMap="articleMap">
+        SELECT <include refid="publishedColumns"/>
+        FROM cms_article a
+                 LEFT JOIN cms_category c ON c.category_id = a.category_id
+                 LEFT JOIN sys_user u ON u.user_id = a.author_id
+        <include refid="searchWhere"/>
+        ORDER BY a.is_top DESC, a.view_count DESC, a.article_id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countSearchKeywords" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_article a
+        <include refid="searchWhere"/>
+    </select>
+
+</mapper>

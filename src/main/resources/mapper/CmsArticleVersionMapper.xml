@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 文章版本快照 SQL（甲·M1 文章内容管理） -->
+<mapper namespace="com.campus.cms.mapper.CmsArticleVersionMapper">
+
+    <select id="selectMaxVersionNo" resultType="java.lang.Integer">
+        SELECT MAX(version_no)
+        FROM cms_article_version
+        WHERE article_id = #{articleId}
+    </select>
+
+</mapper>
