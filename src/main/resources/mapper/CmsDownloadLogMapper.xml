@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.cms.mapper.CmsDownloadLogMapper">
+
+    <insert id="insert">
+        INSERT INTO cms_download_log (
+            log_id, attachment_id, user_id, download_time, ip
+        ) VALUES (
+                     #{logId}, #{attachmentId}, #{userId}, #{downloadTime}, #{ip}
+                 )
+    </insert>
+
+</mapper>
