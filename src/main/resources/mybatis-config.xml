@@ -28,6 +28,7 @@
 
         <!-- 延迟加载关闭：本项目关联查询都走显式 SQL，不需要代理对象 -->
         <setting name="lazyLoadingEnabled" value="false"/>
+
     </settings>
 
 </configuration>
