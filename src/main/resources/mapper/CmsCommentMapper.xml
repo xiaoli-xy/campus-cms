@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 评论 SQL（甲·M2 评论互动管理） -->
+<mapper namespace="com.campus.cms.mapper.CmsCommentMapper">
+
+    <resultMap id="commentMap" type="com.campus.cms.entity.CmsComment">
+        <id column="comment_id" property="commentId"/>
+        <result column="article_id" property="articleId"/>
+        <result column="user_id" property="userId"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="content" property="content"/>
+        <result column="status" property="status"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="create_time" property="createTime"/>
+        <result column="deleted" property="deleted"/>
+        <result column="username" property="username"/>
+        <result column="article_title" property="articleTitle"/>
+    </resultMap>
+
+    <sql id="commentColumns">
+        c.comment_id, c.article_id, c.user_id, c.parent_id, c.content,
+        c.status, c.like_count, c.create_time, c.deleted,
+        u.username AS username,
+        a.title AS article_title
+    </sql>
+
+    <select id="selectByArticle" resultMap="commentMap">
+        SELECT <include refid="commentColumns"/>
+        FROM cms_comment c
+                 LEFT JOIN sys_user u ON u.user_id = c.user_id
+                 LEFT JOIN cms_article a ON a.article_id = c.article_id
+        WHERE c.article_id = #{articleId}
+          AND c.deleted = 0
+          AND c.status &lt;&gt; 2
+        ORDER BY c.comment_id ASC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByArticle" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_comment c
+        WHERE c.article_id = #{articleId}
+          AND c.deleted = 0
+          AND c.status &lt;&gt; 2
+    </select>
+
+    <sql id="adminWhere">
+        <where>
+            c.deleted = 0
+            <if test="status != null">AND c.status = #{status}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (c.content LIKE CONCAT('%', #{keyword}, '%')
+                     OR a.title LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectAdminList" resultMap="commentMap">
+        SELECT <include refid="commentColumns"/>
+        FROM cms_comment c
+                 LEFT JOIN sys_user u ON u.user_id = c.user_id
+                 LEFT JOIN cms_article a ON a.article_id = c.article_id
+        <include refid="adminWhere"/>
+        ORDER BY c.comment_id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countAdminList" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_comment c
+                 LEFT JOIN cms_article a ON a.article_id = c.article_id
+        <include refid="adminWhere"/>
+    </select>
+
+</mapper>

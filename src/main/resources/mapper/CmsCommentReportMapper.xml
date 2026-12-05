@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 评论举报单 SQL（甲·M2 评论互动管理） -->
+<mapper namespace="com.campus.cms.mapper.CmsCommentReportMapper">
+
+    <resultMap id="reportMap" type="com.campus.cms.entity.CmsCommentReport">
+        <id column="report_id" property="reportId"/>
+        <result column="comment_id" property="commentId"/>
+        <result column="reporter_id" property="reporterId"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="handle_result" property="handleResult"/>
+        <result column="handler_id" property="handlerId"/>
+        <result column="handle_remark" property="handleRemark"/>
+        <result column="handle_time" property="handleTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="comment_content" property="commentContent"/>
+        <result column="reporter_name" property="reporterName"/>
+        <result column="handler_name" property="handlerName"/>
+    </resultMap>
+
+    <sql id="reportWhere">
+        <where>
+            <if test="status != null">r.status = #{status}</if>
+        </where>
+    </sql>
+
+    <select id="selectReportList" resultMap="reportMap">
+        SELECT r.report_id, r.comment_id, r.reporter_id, r.reason, r.status,
+               r.handle_result, r.handler_id, r.handle_remark, r.handle_time, r.create_time,
+               c.content AS comment_content,
+               ur.username AS reporter_name,
+               uh.username AS handler_name
+        FROM cms_comment_report r
+                 LEFT JOIN cms_comment c ON c.comment_id = r.comment_id
+                 LEFT JOIN sys_user ur ON ur.user_id = r.reporter_id
+                 LEFT JOIN sys_user uh ON uh.user_id = r.handler_id
+        <include refid="reportWhere"/>
+        ORDER BY r.status ASC, r.create_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countReportList" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_comment_report r
+        <include refid="reportWhere"/>
+    </select>
+
+</mapper>

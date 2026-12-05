@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 审批任务 SQL（乙·M3 审核与发布流转）  -->
+<mapper namespace="com.campus.cms.mapper.CmsAuditTaskMapper">
+
+    <resultMap id="taskMap" type="com.campus.cms.entity.CmsAuditTask">
+        <id column="task_id" property="taskId"/>
+        <result column="article_id" property="articleId"/>
+        <result column="node_code" property="nodeCode"/>
+        <result column="assignee_role" property="assigneeRole"/>
+        <result column="assignee_id" property="assigneeId"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="finish_time" property="finishTime"/>
+        <result column="article_title" property="articleTitle"/>
+        <result column="author_name" property="authorName"/>
+    </resultMap>
+
+    <!--
+        我的待办：
+          1. 任务未办（status = 0）
+          2. 文章未被逻辑删除
+          3. 任务要求的角色，在当前用户拥有的角色里（EXISTS 子查询）
+          4. 排除自己写的文章 —— 回避原则的第二道防线（第一道在 Service 里）
+    -->
+    <select id="selectMyTasks" resultMap="taskMap">
+        SELECT t.task_id, t.article_id, t.node_code, t.assignee_role, t.assignee_id,
+               t.status, t.create_time, t.finish_time,
+               a.title AS article_title, u.username AS author_name
+        FROM cms_audit_task t
+                 INNER JOIN cms_article a ON a.article_id = t.article_id
+                 INNER JOIN sys_user u ON u.user_id = a.author_id
+        WHERE t.status = 0
+          AND a.deleted = 0
+          AND a.author_id &lt;&gt; #{userId}
+          AND EXISTS (SELECT 1
+                      FROM sys_user_role ur
+                               INNER JOIN sys_role r ON r.role_id = ur.role_id
+                      WHERE ur.user_id = #{userId}
+                        AND r.role_code = t.assignee_role)
+        ORDER BY t.create_time ASC
+    </select>
+
+    <select id="countMyTasks" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_audit_task t
+                 INNER JOIN cms_article a ON a.article_id = t.article_id
+        WHERE t.status = 0
+          AND a.deleted = 0
+          AND a.author_id &lt;&gt; #{userId}
+          AND EXISTS (SELECT 1
+                      FROM sys_user_role ur
+                               INNER JOIN sys_role r ON r.role_id = ur.role_id
+                      WHERE ur.user_id = #{userId}
+                        AND r.role_code = t.assignee_role)
+    </select>
+
+</mapper>
