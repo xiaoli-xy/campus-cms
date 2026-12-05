@@ -541,11 +541,11 @@ a {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px;
+    gap: 10px 14px;
     padding: 4px 0;
 }
 
-.tag-cloud .cloud-item {
+.tag-cloud-item {
     cursor: pointer;
     padding: 2px 9px;
     border: 1px solid var(--line);
@@ -555,10 +555,48 @@ a {
     transition: border-color .12s, background .12s;
 }
 
-.tag-cloud .cloud-item:hover,
-.tag-cloud .cloud-item.active {
+.tag-cloud-item:hover,
+.tag-cloud-item.active {
     border-color: var(--brand);
     background: #f2eee4;
+}
+
+.tag-cloud-item .tag-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-left: 3px;
+}
+
+/* ---------------- 检索结果文章卡片 ---------------- */
+.article-item {
+    padding: 13px 4px;
+    border-bottom: 1px solid var(--line-2);
+}
+
+.article-item:last-child {
+    border-bottom: none;
+}
+
+.article-title {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--brand-dk);
+    margin-bottom: 4px;
+}
+
+.article-summary {
+    color: var(--ink-2);
+    font-size: 12.5px;
+    margin-bottom: 6px;
+}
+
+.article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11.5px;
 }
 
 /* ---------------- 详情抽屉 ---------------- */
