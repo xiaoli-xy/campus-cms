@@ -13,8 +13,6 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CmsAttachmentMapper extends BaseMapper<CmsAttachment> {
 
-    /**
-     * 按 MD5 查未删除的同内容附件（MD5 秒传去重用）
-     */
-    CmsAttachment selectByMd5(String md5);
+    // 秒传查询已改到 Service 里用 LambdaQueryWrapper（md5 + uploader_id），
+    // 不再需要自定义 selectByMd5，保持接口干净、只依赖 MP 通用方法
 }

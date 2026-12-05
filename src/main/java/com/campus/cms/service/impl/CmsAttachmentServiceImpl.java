@@ -51,10 +51,14 @@ public class CmsAttachmentServiceImpl implements CmsAttachmentService {
         String originName = file.getOriginalFilename();
         String md5 = md5OfMultipart(file);
 
-        if (StringUtils.hasText(md5)) {
-            CmsAttachment exists = attachmentMapper.selectByMd5(md5);
+        // 秒传：MD5 相同 + 上传人相同，才允许复用已有记录（不跨用户复用，避免附件归属错乱）
+        if (StringUtils.hasText(md5) && attachment.getUploaderId() != null) {
+            CmsAttachment exists = attachmentMapper.selectOne(new LambdaQueryWrapper<CmsAttachment>()
+                    .eq(CmsAttachment::getMd5, md5)
+                    .eq(CmsAttachment::getUploaderId, attachment.getUploaderId())
+                    .last("LIMIT 1"));
             if (exists != null) {
-                // 秒传：直接复用已有记录，不重复落盘
+                // 只更新文章归属，磁盘不重复写入
                 if (attachment.getArticleId() != null
                         && !attachment.getArticleId().equals(exists.getArticleId())) {
                     exists.setArticleId(attachment.getArticleId());

@@ -4,21 +4,11 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!--
-    注意：namespace 必须和 Mapper 接口全类名完全一致。
-    之前这里误写成了 CmsArticleTagMapper，导致两个 XML 争用同一个 namespace，
-    启动时会报 Mapped Statements collection already contains value for ...
+    附件模块目前全部使用 MyBatis-Plus 的 BaseMapper 通用方法
+    （insert / selectById / selectList / updateById / deleteById / selectCount），
+    秒传查询在 CmsAttachmentServiceImpl 里用 LambdaQueryWrapper 完成，
+    因此这里保留一个空的 mapper 作为占位，不要写与 BaseMapper 同名的语句。
 -->
 <mapper namespace="com.campus.cms.mapper.CmsAttachmentMapper">
-
-    <!-- 秒传：按 MD5 找未删除的同内容附件，命中则复用已有记录，不再落盘 -->
-    <select id="selectByMd5" resultType="com.campus.cms.entity.CmsAttachment">
-        SELECT attachment_id, origin_name, store_name, file_path, ext, file_size,
-               content_type, md5, secret_level, uploader_id, article_id,
-               download_count, status, create_time, deleted
-        FROM cms_attachment
-        WHERE md5 = #{md5}
-          AND deleted = 0
-        LIMIT 1
-    </select>
 
 </mapper>
