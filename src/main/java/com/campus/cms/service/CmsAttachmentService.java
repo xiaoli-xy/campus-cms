@@ -14,6 +14,16 @@ public interface CmsAttachmentService {
     String upload(MultipartFile file, CmsAttachment attachment);
 
     /**
+     * 保存附件元信息（新增）
+     */
+    void save(CmsAttachment attachment);
+
+    /**
+     * 逻辑删除附件
+     */
+    boolean removeById(Long id);
+
+    /**
      * 查询全部附件
      */
     List<CmsAttachment> listAll();

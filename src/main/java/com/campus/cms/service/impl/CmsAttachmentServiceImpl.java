@@ -26,17 +26,66 @@ public class CmsAttachmentServiceImpl implements CmsAttachmentService {
     @Autowired
     private CmsDownloadLogMapper downloadLogMapper;
 
-    // 配置文件中配置的文件保存目录
-    @Value("${upload.save.path}")
+    // 配置文件中配置的文件保存目录（jdbc.properties 里的 file.upload-dir）
+    @Value("${file.upload-dir}")
     private String savePath;
 
     @Override
     public String upload(MultipartFile file, CmsAttachment attachment) {
-        String fileName = UploadUtils.upload(file, savePath);
-        attachment.setFilePath(fileName);
-        attachment.setUploadTime(new Date());
+        // 走 UploadUtils：非空 / 大小 / 后缀白名单 / MIME 四道校验 + UUID 重命名
+        String storeName = UploadUtils.upload(file, savePath);
+
+        String originName = file.getOriginalFilename();
+        attachment.setOriginName(originName);
+        attachment.setStoreName(storeName);
+        attachment.setFilePath(storeName);
+        attachment.setExt(extOf(originName));
+        attachment.setFileSize(file.getSize());
+        attachment.setContentType(file.getContentType());
+        attachment.setMd5(md5Of(new java.io.File(savePath, storeName)));
+        attachment.setCreateTime(java.time.LocalDateTime.now());
         attachmentMapper.insert(attachment);
-        return fileName;
+        return storeName;
+    }
+
+    /** 取小写扩展名（不含点） */
+    private String extOf(String originName) {
+        if (originName == null) {
+            return "";
+        }
+        int dot = originName.lastIndexOf('.');
+        return dot < 0 ? "" : originName.substring(dot + 1).toLowerCase();
+    }
+
+    /** 计算落盘文件的 MD5（32 位小写），用于秒传去重 */
+    private String md5Of(java.io.File file) {
+        try (java.io.FileInputStream fis = new java.io.FileInputStream(file)) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");
+            byte[] buf = new byte[8192];
+            int len;
+            while ((len = fis.read(buf)) != -1) {
+                md.update(buf, 0, len);
+            }
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest()) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            // MD5 只是去重优化，算不出来不影响上传本身
+            return null;
+        }
+    }
+
+    @Override
+    public void save(CmsAttachment attachment) {
+        attachmentMapper.insert(attachment);
+    }
+
+    @Override
+    public boolean removeById(Long id) {
+        // @TableLogic 生效，这里实际是逻辑删除：deleted 置 1
+        return attachmentMapper.deleteById(id) > 0;
     }
 
     @Override

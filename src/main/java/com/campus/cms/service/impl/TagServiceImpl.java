@@ -41,6 +41,15 @@ public class TagServiceImpl implements TagService {
     }
 
     @Override
+    public List<CmsTag> cloud() {
+        LambdaQueryWrapper<CmsTag> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CmsTag::getStatus, 1)
+                .orderByDesc(CmsTag::getUseCount)
+                .orderByAsc(CmsTag::getTagId);
+        return cmsTagMapper.selectList(wrapper);
+    }
+
+    @Override
     public void bindArticleTag(Long articleId, Long tagId) {
         CmsArticleTag articleTag = new CmsArticleTag();
         articleTag.setArticleId(articleId);
