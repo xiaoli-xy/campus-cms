@@ -1,5 +1,6 @@
 package com.campus.cms.util;
 
+import com.campus.cms.exception.BusinessException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -28,12 +29,12 @@ public class UploadUtils {
     public static String upload(MultipartFile file, String savePath) {
         // ========== 第1道校验：文件不为空 ==========
         if (file == null || file.isEmpty()) {
-            throw new RuntimeException("上传文件不能为空");
+            throw new BusinessException(400, "上传文件不能为空");
         }
 
         // ========== 第2道校验：文件大小 ==========
         if (file.getSize() > MAX_SIZE) {
-            throw new RuntimeException("文件不能超过10MB");
+            throw new BusinessException(400, "文件不能超过10MB");
         }
 
         // 原始文件名
@@ -43,13 +44,13 @@ public class UploadUtils {
 
         // ========== 第3道校验：后缀白名单 ==========
         if (!ALLOW_SUFFIX.contains(suffix)) {
-            throw new RuntimeException("不支持该文件类型，允许：" + ALLOW_SUFFIX);
+            throw new BusinessException(400, "不支持该文件类型，允许：" + ALLOW_SUFFIX);
         }
 
         // ========== 第4道校验：MIME类型 ==========
         String contentType = file.getContentType();
         if (contentType == null || contentType.contains("exe") || contentType.contains("script")) {
-            throw new RuntimeException("非法文件类型");
+            throw new BusinessException(400, "非法文件类型");
         }
 
         // UUID重命名，防止重名覆盖
@@ -64,8 +65,9 @@ public class UploadUtils {
         try {
             file.transferTo(target);
         } catch (IOException e) {
-            throw new RuntimeException("文件保存失败", e);
+            throw new BusinessException(500, "文件保存失败：" + e.getMessage());
         }
         return newFileName;
     }
 }
+

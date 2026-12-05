@@ -55,6 +55,15 @@ public class CmsAttachmentController {
     }
 
     /**
+     * 附件列表（前端页面用）。注意必须写在 /{id} 之前，路径写死成 list，
+     * Spring 会优先匹配字面量路径，不会把 "list" 当成 id 去转 Long。
+     */
+    @GetMapping("/list")
+    public List<CmsAttachment> list() {
+        return attachmentService.listAll();
+    }
+
+    /**
      * 根据 id 查询附件元信息
      */
     @GetMapping("/{id}")

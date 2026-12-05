@@ -2,6 +2,7 @@ package com.campus.cms.config;
 
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.filter.CharacterEncodingFilter;
+import org.springframework.web.filter.FormContentFilter;
 import org.springframework.web.servlet.DispatcherServlet;
 import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatcherServletInitializer;
 
@@ -65,11 +66,16 @@ public class WebInit extends AbstractAnnotationConfigDispatcherServletInitialize
     }
 
     /**
-     * 统一 UTF-8，避免请求参数与响应中文乱码。
+     * 统一 UTF-8，避免请求参数与响应中文乱码；
+     * 再加 FormContentFilter，让 PUT/PATCH/DELETE 的表单体也能被 @RequestParam 读到
+     * （Servlet 规范默认只对 POST 解析表单参数）。
      */
     @Override
     protected Filter[] getServletFilters() {
-        return new Filter[]{new CharacterEncodingFilter("UTF-8", true)};
+        return new Filter[]{
+                new CharacterEncodingFilter("UTF-8", true),
+                new FormContentFilter()
+        };
     }
 
     /**
