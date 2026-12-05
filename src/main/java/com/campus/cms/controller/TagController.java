@@ -26,7 +26,7 @@ public class TagController {
      * 删除标签
      */
     @DeleteMapping("/{tagId}")
-    public String delete(@PathVariable Integer tagId){
+    public String delete(@PathVariable Long tagId){
         tagService.deleteTag(tagId);
         return "ok";
     }
@@ -43,7 +43,7 @@ public class TagController {
      * 给文章绑定标签
      */
     @PostMapping("/bind")
-    public String bind(@RequestParam Integer articleId, @RequestParam Integer tagId){
+    public String bind(@RequestParam Long articleId, @RequestParam Long tagId){
         tagService.bindArticleTag(articleId, tagId);
         return "ok";
     }
@@ -52,7 +52,7 @@ public class TagController {
      * 解除文章标签绑定
      */
     @PostMapping("/unbind")
-    public String unbind(@RequestParam Integer articleId, @RequestParam Integer tagId){
+    public String unbind(@RequestParam Long articleId, @RequestParam Long tagId){
         tagService.unbindArticleTag(articleId, tagId);
         return "ok";
     }
@@ -61,7 +61,7 @@ public class TagController {
      * 根据文章id获取标签列表
      */
     @GetMapping("/article/{articleId}")
-    public List<CmsTag> getByArticle(@PathVariable Integer articleId){
+    public List<CmsTag> getByArticle(@PathVariable Long articleId){
         return tagService.getTagsByArticleId(articleId);
     }
 }

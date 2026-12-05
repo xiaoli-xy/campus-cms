@@ -1,21 +1,20 @@
 package com.campus.cms.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.campus.cms.entity.CmsArticleTag;
-import org.apache.ibatis.annotations.Param;
+import com.campus.cms.entity.CmsTag;
+import org.apache.ibatis.annotations.Mapper;
+
 import java.util.List;
 
-public interface CmsArticleTagMapper {
-
-    int insert(CmsArticleTag articleTag);
-
-    int deleteByArticleAndTag(@Param("articleId") Integer articleId, @Param("tagId") Integer tagId);
-
-    List<CmsArticleTag> selectByArticleId(Integer articleId);
-
-    List<CmsArticleTag> selectByTagId(Integer tagId);
+@Mapper
+public interface CmsArticleTagMapper extends BaseMapper<CmsArticleTag> {
 
     /**
-     * 删除文章全部标签关联
+     * 根据文章id查询对应的标签集合（关联查询）
+     * @param articleId 文章id
+     * @return 标签列表
      */
-    int deleteByArticleId(Integer articleId);
+    List<CmsTag> selectTagsByArticleId(Long articleId);
+
 }

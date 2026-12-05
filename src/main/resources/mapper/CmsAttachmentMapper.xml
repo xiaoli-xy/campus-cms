@@ -1,23 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.campus.cms.mapper.CmsAttachmentMapper">
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-    <resultMap id="BaseResultMap" type="com.campus.cms.entity.CmsAttachment">
-        <id column="attachment_id" property="attachmentId"/>
-        <result column="origin_name" property="originName"/>
-        <result column="md5" property="md5"/>
-        <result column="uploader_id" property="uploaderId"/>
-        <result column="store_name" property="storeName"/>
-        <result column="ext" property="ext"/>
-        <result column="content_type" property="contentType"/>
-        <result column="download_count" property="downloadCount"/>
-        <result column="status" property="status"/>
-        <result column="deleted" property="deleted"/>
-    </resultMap>
-    <select id="selectByMd5" resultMap="BaseResultMap">
-        SELECT * FROM cms_attachment WHERE md5 = #{md5} AND deleted = 0
+<mapper namespace="com.campus.cms.mapper.CmsArticleTagMapper">
+
+    <!-- 根据文章ID，关联查询文章的所有标签 -->
+    <select id="selectTagsByArticleId" resultType="com.campus.cms.entity.CmsTag">
+        SELECT t.*
+        FROM cms_tag t
+                 INNER JOIN cms_article_tag at
+        ON t.tag_id = at.tag_id
+        WHERE at.article_id = #{articleId}
     </select>
-
-    <!-- 你原来写的自定义SQL写在这里 -->
 
 </mapper>

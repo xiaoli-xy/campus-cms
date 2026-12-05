@@ -1,21 +1,37 @@
 package com.campus.cms.entity;
 
-import java.util.Date;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
+import java.time.LocalDateTime;
 
 /**
- * 标签实体
+ * 标签表 cms_tag
+ * 列：tag_id BIGINT, tag_name VARCHAR(30), tag_color VARCHAR(20),
+ *     use_count INT, status TINYINT, create_time DATETIME
  */
+@TableName("cms_tag")
 public class CmsTag {
-    private Integer tagId;
-    private String tagName;
-    private Integer refCount; // 被引用文章数量
-    private Date createTime;
 
-    public Integer getTagId() {
+    @TableId(value = "tag_id", type = IdType.AUTO)
+    private Long tagId;
+
+    private String tagName;
+
+    private String tagColor;
+
+    private Integer useCount;
+
+    private Integer status;
+
+    private LocalDateTime createTime;
+
+    public Long getTagId() {
         return tagId;
     }
 
-    public void setTagId(Integer tagId) {
+    public void setTagId(Long tagId) {
         this.tagId = tagId;
     }
 
@@ -27,19 +43,35 @@ public class CmsTag {
         this.tagName = tagName;
     }
 
-    public Integer getRefCount() {
-        return refCount;
+    public String getTagColor() {
+        return tagColor;
     }
 
-    public void setRefCount(Integer refCount) {
-        this.refCount = refCount;
+    public void setTagColor(String tagColor) {
+        this.tagColor = tagColor;
     }
 
-    public Date getCreateTime() {
+    public Integer getUseCount() {
+        return useCount;
+    }
+
+    public void setUseCount(Integer useCount) {
+        this.useCount = useCount;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getCreateTime() {
         return createTime;
     }
 
-    public void setCreateTime(Date createTime) {
+    public void setCreateTime(LocalDateTime createTime) {
         this.createTime = createTime;
     }
 }

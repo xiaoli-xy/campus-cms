@@ -1,21 +1,10 @@
 package com.campus.cms.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.campus.cms.entity.CmsTag;
-import org.apache.ibatis.annotations.Param;
-import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
 
-public interface CmsTagMapper {
+@Mapper
+public interface CmsTagMapper extends BaseMapper<CmsTag> {
 
-    int insert(CmsTag tag);
-
-    int deleteById(Integer tagId);
-
-    CmsTag selectById(Integer tagId);
-
-    List<CmsTag> selectAll();
-
-    /**
-     * 更新标签引用计数
-     */
-    int updateRefCount(@Param("tagId") Integer tagId, @Param("delta") int delta);
 }

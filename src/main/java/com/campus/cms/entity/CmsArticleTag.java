@@ -1,45 +1,56 @@
 package com.campus.cms.entity;
 
-import java.util.Date;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
+import java.time.LocalDateTime;
 
 /**
- * 文章与标签中间表
+ * 文章-标签关联表 cms_article_tag
+ * 列：id BIGINT, article_id BIGINT, tag_id BIGINT, create_time DATETIME
  */
+@TableName("cms_article_tag")
 public class CmsArticleTag {
-    private Integer id;
-    private Integer articleId;
-    private Integer tagId;
-    private Date createTime;
 
-    public Integer getId() {
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+
+    private Long articleId;
+
+    private Long tagId;
+
+    private LocalDateTime createTime;
+
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
-    public Integer getArticleId() {
+    public Long getArticleId() {
         return articleId;
     }
 
-    public void setArticleId(Integer articleId) {
+    public void setArticleId(Long articleId) {
         this.articleId = articleId;
     }
 
-    public Integer getTagId() {
+    public Long getTagId() {
         return tagId;
     }
 
-    public void setTagId(Integer tagId) {
+    public void setTagId(Long tagId) {
         this.tagId = tagId;
     }
 
-    public Date getCreateTime() {
+    public LocalDateTime getCreateTime() {
         return createTime;
     }
 
-    public void setCreateTime(Date createTime) {
+    public void setCreateTime(LocalDateTime createTime) {
         this.createTime = createTime;
     }
 }
