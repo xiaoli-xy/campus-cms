@@ -13,4 +13,13 @@ public interface TagService {
     void bindArticleTag(Long articleId, Long tagId);
     void unbindArticleTag(Long articleId, Long tagId);
     List<CmsTag> getTagsByArticleId(Long articleId);
+
+    /**
+     * 给文章重新绑定标签（先清空后写入）。
+     * tagIds 为空表示解绑全部。
+     */
+    void bindTags(Long articleId, List<Long> tagIds);
+
+    /** 某篇文章的标签 */
+    List<CmsTag> tagsOfArticle(Long articleId);
 }
