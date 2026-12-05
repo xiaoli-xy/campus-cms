@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.cms.mapper.CmsArticleMapper">
+
+    <!-- 按状态分组统计文章数（看板用，甲模块） -->
+    <select id="countGroupByStatus" resultType="java.util.Map">
+        SELECT status AS status, COUNT(*) AS cnt
+        FROM cms_article
+        WHERE deleted = 0
+        GROUP BY status
+    </select>
+
+    <!-- 按栏目分组统计文章数（看板分布用，甲模块） -->
+    <select id="countGroupByCategory" resultType="java.util.Map">
+        SELECT category_id AS categoryId, COUNT(*) AS cnt
+        FROM cms_article
+        WHERE deleted = 0
+        GROUP BY category_id
+    </select>
+
+</mapper>
