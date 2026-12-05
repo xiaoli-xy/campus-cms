@@ -1,0 +1,168 @@
+/**
+ * 文章编辑（甲·M1 文章内容管理）
+ *
+ * 新增时只保存为草稿；发布必须走「提交审核 → 两级审批」。
+ * 编辑已存在的文章时必须带上 version，否则服务端无法检测并发修改。
+ */
+(function () {
+    'use strict';
+
+    var articleId = new URLSearchParams(window.location.search).get('id');
+    var isEdit = !!articleId;
+    var currentVersion = null;
+    var allTags = [];
+
+    App.init().then(function () {
+        App.bindShell();
+        var $main = App.main();
+
+        $main.html(
+            '<div class="page-head">'
+            + '  <div><h2 class="page-title" id="pageTitle">'
+            + (isEdit ? '编辑文章' : '写文章') + '</h2>'
+            + '    <div class="page-desc" id="statusHint"></div></div>'
+            + '  <div>'
+            + '    <button class="btn" id="btnBack">返回列表</button>'
+            + '    <button class="btn btn-primary" id="btnSave">保存草稿</button>'
+            + '  </div>'
+            + '</div>'
+
+            + '<div class="card">'
+            + '  <div class="form-row">'
+            + '    <div class="field" style="flex:1 1 60%"><label>标题 *</label>'
+            + '      <input id="fTitle" type="text" maxlength="200" placeholder="请输入文章标题"></div>'
+            + '    <div class="field"><label>所属栏目 *</label><select id="fCategory"></select></div>'
+            + '    <div class="field"><label>置顶</label>'
+            + '      <select id="fTop"><option value="0">不置顶</option><option value="1">置顶</option></select></div>'
+            + '  </div>'
+            + '  <div class="form-row">'
+            + '    <div class="field full"><label>摘要</label>'
+            + '      <input id="fSummary" type="text" maxlength="500" placeholder="可选，列表页会展示"></div>'
+            + '  </div>'
+            + '  <div class="form-row">'
+            + '    <div class="field full"><label>正文 *（支持 HTML）</label>'
+            + '      <textarea id="fContent" style="min-height:320px" placeholder="&lt;p&gt;正文内容…&lt;/p&gt;"></textarea></div>'
+            + '  </div>'
+            + '  <div class="form-row">'
+            + '    <div class="field full"><label>标签</label>'
+            + '      <div id="tagBox" class="tag-cloud"><span class="cell-muted">加载中…</span></div></div>'
+            + '  </div>'
+            + '</div>'
+        );
+
+        $('#btnBack').on('click', function () { window.location.href = 'article.html'; });
+        $('#btnSave').on('click', save);
+
+        loadCategories();
+        loadTags();
+        if (isEdit) { loadArticle(); }
+    }).catch(function () { });
+
+    function loadCategories() {
+        App.get('/categories/enabled').then(function (list) {
+            var options = '<option value="">请选择栏目</option>' + (list || []).map(function (c) {
+                return '<option value="' + c.categoryId + '">' + App.escape(c.categoryName) + '</option>';
+            }).join('');
+            $('#fCategory').html(options);
+        });
+    }
+
+    function loadTags() {
+        App.get('/tags').then(function (list) {
+            allTags = list || [];
+            renderTags([]);
+        });
+    }
+
+    function renderTags(selectedIds) {
+        if (allTags.length === 0) {
+            $('#tagBox').html('<span class="cell-muted">还没有标签，可到「标签检索」页新增</span>');
+            return;
+        }
+        $('#tagBox').html(allTags.map(function (t) {
+            var active = selectedIds.indexOf(t.tagId) >= 0 ? ' active' : '';
+            return '<span class="cloud-item' + active + '" data-tag="' + t.tagId + '">'
+                + App.escape(t.tagName) + '</span>';
+        }).join(''));
+
+        $('#tagBox').find('.cloud-item').on('click', function () {
+            $(this).toggleClass('active');
+        });
+    }
+
+    function selectedTagIds() {
+        var ids = [];
+        $('#tagBox').find('.cloud-item.active').each(function () {
+            ids.push(Number($(this).data('tag')));
+        });
+        return ids;
+    }
+
+    function loadArticle() {
+        App.get('/articles/' + articleId).then(function (a) {
+            currentVersion = a.version;
+            $('#fTitle').val(a.title);
+            $('#fCategory').val(String(a.categoryId));
+            $('#fTop').val(String(a.isTop === 1 ? 1 : 0));
+            $('#fSummary').val(a.summary || '');
+            $('#fContent').val(a.content || '');
+            $('#statusHint').html('当前状态：' + App.statusBadge(a.status)
+                + '　版本号：' + a.version);
+
+            if (a.status === 1 || a.status === 2) {
+                $('#btnSave').prop('disabled', true)
+                    .attr('title', '审批中的文章不能编辑');
+                $('#statusHint').append('　<span class="cell-muted">（审批中不可编辑）</span>');
+            }
+
+            renderTags(a.tagIds || []);
+        }).catch(App.err);
+    }
+
+    function save() {
+        var title = $.trim($('#fTitle').val());
+        var categoryId = $('#fCategory').val();
+        var content = $.trim($('#fContent').val());
+
+        if (!title) { App.err({message: '标题不能为空'}); return; }
+        if (!categoryId) { App.err({message: '请选择所属栏目'}); return; }
+        if (!content) { App.err({message: '正文不能为空'}); return; }
+
+        var payload = {
+            title: title,
+            categoryId: Number(categoryId),
+            summary: $.trim($('#fSummary').val()),
+            content: content,
+            isTop: Number($('#fTop').val()),
+            tagIds: selectedTagIds()
+        };
+
+        if (isEdit) {
+            payload.version = currentVersion;
+            App.put('/articles/' + articleId, payload).then(function () {
+                App.ok('已保存，并生成新版本快照');
+                loadArticle();
+            }).catch(App.err);
+        } else {
+            App.post('/articles', payload).then(function (newId) {
+                Swal.fire({
+                    icon: 'success',
+                    title: '已保存为草稿',
+                    text: '要发布还需要提交审核，由栏目编辑初审、总编终审。',
+                    showCancelButton: true,
+                    confirmButtonText: '现在提交审核',
+                    cancelButtonText: '稍后再说'
+                }).then(function (r) {
+                    if (r.isConfirmed) {
+                        App.put('/articles/batch-submit', [newId]).then(function () {
+                            App.ok('已提交审核');
+                            window.location.href = 'article.html';
+                        }).catch(App.err);
+                    } else {
+                        window.location.href = 'article.html';
+                    }
+                });
+            }).catch(App.err);
+        }
+    }
+})();
