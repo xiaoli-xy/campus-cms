@@ -83,9 +83,9 @@ git config user.email
 **方式二（命令）**：
 
 ```cmd
-git checkout feature/m1-m2-article-comment      ← 甲用这个
-git checkout feature/m3-m4-audit-category       ← 乙用这个
-git checkout feature/m5-m6-attachment-tag       ← 丙用这个
+git checkout feature/m1-m4-article-category    ← 甲（组长）用这个
+git checkout feature/m2-m3-comment-audit       ← 乙用这个
+git checkout feature/m5-m6-attachment-tag      ← 丙用这个
 ```
 
 验证：
@@ -152,23 +152,44 @@ entity + mapper  →  mapper XML  →  service 接口  →  service 实现
 
 ---
 
-## 一、公共部分（组长，`main` 分支，9 个提交）
+## 一、公共部分（组长，`main` 分支，26 个提交）
+
+> 原则：**一个提交只做一件事**，每个提交控制在 2~9 个文件。
 
 | # | 提交信息 | 提交文件 |
 |---|---|---|
 | 1 | `chore: 初始化 Maven war 工程与 .gitignore` | `.gitignore` `pom.xml` `README.md` |
-| 2 | `feat(db): 21 张表建表脚本与初始化数据` | `sql/` 整个目录 |
-| 3 | `docs: 选题说明、三人分工与协作流程` | `docs/` 整个目录 |
-| 4 | `feat(common): SSM 配置、统一返回、全局异常、密码工具` | `config/`(4) `common/`(3) `exception/`(3) `util/PasswordUtils.java` `dto/LoginDTO.java` `dto/RegisterDTO.java` `resources/jdbc.properties` `mybatis-config.xml` `logback.xml` `resources/mapper/SysUserMapper.xml` |
-| 5 | `feat(common): AOP 权限校验与操作日志` | `annotation/`(2) `aspect/`(2) `context/`(1) `interceptor/`(2) |
-| 6 | `feat(common): 系统实体与 Mapper` | `entity/SysUser` `SysRole` `SysPermission` `SysUserRole` `SysRolePermission` `SysOperationLog`（6）`mapper/` 对应 6 个 |
-| 7 | `feat(common): 登录注册与用户管理接口` | `service/UserService*` `LogService*` `StatService*`（含 impl，6 个）`controller/AuthController` `UserController` `PageController` `LogController` `StatController`（5） |
-| 8 | `feat(common-ui): 登录页与后台框架` | `static/login.html` `index.html` `css/app.css` `css/login.css` `js/common.js` `js/login.js` `js/index.js` `lib/` 目录 |
-| 9 | `feat(common-ui): 操作日志页` | `static/log.html` `js/log.js` |
+| 2 | `feat(db): 21 张表建表脚本与初始化数据` | `sql/data.sql` `sql/schema.sql` |
+| 3 | `docs: 选题说明、三人分工与团队协作计划` | `docs/` 整个目录 |
+| 4 | `feat(common): SSM 三件套（Spring / SpringMVC / WebInit）` | `config/SpringConfig.java` `SpringMvcConfig.java` `WebInit.java` `MyMetaObjectHandler.java` |
+| 5 | `feat(common): 数据源、MyBatis 与日志配置` | `resources/jdbc.properties` `mybatis-config.xml` `logback.xml` |
+| 6 | `feat(common): 统一返回结构与分页对象` | `common/Result.java` `PageResult.java` `ArticleStatus.java` |
+| 7 | `feat(common): 全局异常统一处理` | `exception/BusinessException.java` `PermissionDeniedException.java` `GlobalExceptionHandler.java` |
+| 8 | `feat(common): 密码加盐工具与登录参数校验` | `util/PasswordUtils.java` `dto/LoginDTO.java` `dto/RegisterDTO.java` |
+| 9 | `feat(common): 用户角色实体与 Mapper` | `entity/SysUser` `SysRole` `SysUserRole` `SysRolePermission`（4）`mapper/` 对应 4 个 `resources/mapper/SysUserMapper.xml` |
+| 10 | `feat(common): 权限与操作日志实体` | `entity/SysPermission` `SysOperationLog`（2）`mapper/` 对应 2 个 |
+| 11 | `feat(common): 权限注解与 AOP 校验切面` | `annotation/RequirePermission.java` `aspect/PermissionAspect.java` |
+| 12 | `feat(common): 操作日志注解与 AOP 切面` | `annotation/OperationLog.java` `aspect/OperationLogAspect.java` |
+| 13 | `feat(common): 登录用户上下文与拦截器` | `context/UserContext.java` `interceptor/LoginInterceptor.java` `UserContextInterceptor.java` |
+| 14 | `feat(common): 用户认证服务` | `service/UserService.java` `service/impl/UserServiceImpl.java` |
+| 15 | `feat(common): 操作日志与统计服务` | `service/LogService.java` `StatService.java` + 两个 impl（共 4） |
+| 16 | `feat(common): 登录注册与用户管理接口` | `controller/AuthController.java` `UserController.java` `PageController.java` |
+| 17 | `feat(common): 统计看板与日志查询接口` | `controller/StatController.java` `LogController.java` |
+| 18 | `feat(common): 配置 JSP 视图解析器与页面登录拦截` | `config/SpringMvcConfig.java` `interceptor/LoginInterceptor.java` |
+| 19 | `feat(common): 页面控制器返回 JSP 视图并按权限渲染菜单` | `controller/PageController.java` |
+| 20 | `feat(common-ui): 公共布局片段（顶部栏与权限菜单）` | `WEB-INF/views/common/layout-top.jsp` `layout-bottom.jsp` |
+| 21 | `feat(common-ui): 登录页 JSP` | `WEB-INF/views/login.jsp` `static/css/login.css` `static/js/login.js` |
+| 22 | `feat(common-ui): 后台首页 JSP（服务端渲染统计）` | `WEB-INF/views/index.jsp` `static/js/index.js` |
+| 23 | `feat(common-ui): 操作日志页面` | `WEB-INF/views/log.jsp` `static/js/log.js` |
+| 24 | `feat(common-ui): 公共样式与脚本框架` | `static/css/app.css` `static/js/common.js` |
+| 25 | `chore: 引入离线前端依赖库` | `static/lib/` 整个目录（4 个） |
+| 26 | `fix(common): 统一 JSP 页面编码为 UTF-8` | `WEB-INF/web.xml` |
 
 ---
 
-## 二、甲：文章 + 评论（`feature/m1-m2-article-comment`，13 个提交）
+## 二、甲（组长）：文章 + 栏目（`feature/m1-m4-article-category`，11 个提交）
+
+> 甲的模块是所有人的依赖源（M2/M3/M6 都依赖文章），因此甲先提交、先合并，成为基线。
 
 | # | 提交信息 | 提交文件 |
 |---|---|---|
@@ -177,36 +198,38 @@ entity + mapper  →  mapper XML  →  service 接口  →  service 实现
 | 3 | `feat(M1): 文章服务接口定义` | `service/ArticleService.java` |
 | 4 | `feat(M1): 文章服务实现（版本快照、回滚、乐观锁）` | `service/impl/ArticleServiceImpl.java` |
 | 5 | `feat(M1): 文章 REST 接口` | `controller/ArticleController.java` |
-| 6 | `feat(M1-ui): 文章列表页与详情抽屉` | `static/article.html` `js/article.js` |
-| 7 | `feat(M1-ui): 文章编辑页与历史版本` | `static/articleEdit.html` `js/articleEdit.js` |
-| 8 | `feat(M2): 评论与举报单实体映射` | `entity/CmsComment.java` `CmsCommentReport.java` `mapper/CmsCommentMapper.java` `CmsCommentReportMapper.java` |
-| 9 | `feat(M2): 评论与举报查询 SQL` | `resources/mapper/CmsCommentMapper.xml` `CmsCommentReportMapper.xml` |
-| 10 | `feat(M2): 敏感词 Trie 树过滤器` | `entity/CmsSensitiveWord.java` `mapper/CmsSensitiveWordMapper.java` `util/SensitiveWordFilter.java` |
-| 11 | `feat(M2): 评论服务（敏感词过滤、举报处置）` | `service/CommentService.java` `service/impl/CommentServiceImpl.java` |
-| 12 | `feat(M2): 评论与敏感词 REST 接口` | `controller/CommentController.java` `SensitiveWordController.java` |
-| 13 | `feat(M2-ui): 评论与举报管理页` | `static/comment.html` `js/comment.js` |
+| 6 | `feat(M1-ui): 文章列表页与详情抽屉` | `WEB-INF/views/article.jsp` `static/js/article.js` |
+| 7 | `feat(M1-ui): 文章编辑页与历史版本` | `WEB-INF/views/articleEdit.jsp` `static/js/articleEdit.js` |
+| 8 | `feat(M4): 栏目实体与 Mapper` | `entity/CmsCategory.java` `mapper/CmsCategoryMapper.java` |
+| 9 | `feat(M4): 栏目服务（物化路径、防环、删除保护）` | `service/CategoryService.java` `service/impl/CategoryServiceImpl.java` |
+| 10 | `feat(M4): 栏目 REST 接口` | `controller/CategoryController.java` |
+| 11 | `feat(M4-ui): 栏目树管理页` | `WEB-INF/views/category.jsp` `static/js/category.js` |
 
 ---
 
-## 三、乙：栏目 + 审核（`feature/m3-m4-audit-category`，11 个提交）
+## 三、乙：评论 + 审核（`feature/m2-m3-comment-audit`，13 个提交）
+
+> 乙的两个模块都是「状态流转 + 事务」，技术路线一致。
 
 | # | 提交信息 | 提交文件 |
 |---|---|---|
-| 1 | `feat(M4): 栏目实体与 Mapper` | `entity/CmsCategory.java` `mapper/CmsCategoryMapper.java` |
-| 2 | `feat(M4): 栏目服务（物化路径、防环、删除保护）` | `service/CategoryService.java` `service/impl/CategoryServiceImpl.java` |
-| 3 | `feat(M4): 栏目 REST 接口` | `controller/CategoryController.java` |
-| 4 | `feat(M4-ui): 栏目树管理页` | `static/category.html` `js/category.js` |
-| 5 | `feat(M3): 审批任务与审批记录实体` | `entity/CmsAuditTask.java` `CmsAuditRecord.java` `mapper/CmsAuditTaskMapper.java` `CmsAuditRecordMapper.java` |
-| 6 | `feat(M3): 待办任务查询 SQL` | `resources/mapper/CmsAuditTaskMapper.xml` |
-| 7 | `feat(M3): 状态流转轨迹实体` | `entity/CmsArticleFlow.java` `mapper/CmsArticleFlowMapper.java` |
-| 8 | `feat(M3): 下线申请实体与查询 SQL` | `entity/CmsOfflineApply.java` `mapper/CmsOfflineApplyMapper.java` `resources/mapper/CmsOfflineApplyMapper.xml` |
-| 9 | `feat(M3): 审核服务（两级审批、回避原则、事务）` | `service/AuditService.java` `service/impl/AuditServiceImpl.java` |
-| 10 | `feat(M3): 审核 REST 接口` | `controller/AuditController.java` |
-| 11 | `feat(M3-ui): 待办审批与下线申请页` | `static/audit.html` `js/audit.js` |
+| 1 | `feat(M2): 评论与举报单实体映射` | `entity/CmsComment.java` `CmsCommentReport.java` `mapper/CmsCommentMapper.java` `CmsCommentReportMapper.java` |
+| 2 | `feat(M2): 评论与举报查询 SQL` | `resources/mapper/CmsCommentMapper.xml` `CmsCommentReportMapper.xml` |
+| 3 | `feat(M2): 敏感词 Trie 树过滤器` | `entity/CmsSensitiveWord.java` `mapper/CmsSensitiveWordMapper.java` `util/SensitiveWordFilter.java` |
+| 4 | `feat(M2): 评论服务（敏感词过滤、举报处置）` | `service/CommentService.java` `service/impl/CommentServiceImpl.java` |
+| 5 | `feat(M2): 评论与敏感词 REST 接口` | `controller/CommentController.java` `SensitiveWordController.java` |
+| 6 | `feat(M2-ui): 评论与举报管理页` | `WEB-INF/views/comment.jsp` `static/js/comment.js` |
+| 7 | `feat(M3): 审批任务与审批记录实体` | `entity/CmsAuditTask.java` `CmsAuditRecord.java` `mapper/CmsAuditTaskMapper.java` `CmsAuditRecordMapper.java` |
+| 8 | `feat(M3): 待办任务查询 SQL` | `resources/mapper/CmsAuditTaskMapper.xml` |
+| 9 | `feat(M3): 状态流转轨迹实体` | `entity/CmsArticleFlow.java` `mapper/CmsArticleFlowMapper.java` |
+| 10 | `feat(M3): 下线申请实体与查询 SQL` | `entity/CmsOfflineApply.java` `mapper/CmsOfflineApplyMapper.java` `resources/mapper/CmsOfflineApplyMapper.xml` |
+| 11 | `feat(M3): 审核服务（两级审批、回避原则、事务）` | `service/AuditService.java` `service/impl/AuditServiceImpl.java` |
+| 12 | `feat(M3): 审核 REST 接口` | `controller/AuditController.java` |
+| 13 | `feat(M3-ui): 待办审批与下线申请页` | `WEB-INF/views/audit.jsp` `static/js/audit.js` |
 
 ---
 
-## 四、丙（组长）：附件 + 标签（`feature/m5-m6-attachment-tag`，13 个提交）
+## 四、丙：附件 + 标签（`feature/m5-m6-attachment-tag`，13 个提交）
 
 | # | 提交信息 | 提交文件 |
 |---|---|---|
@@ -217,23 +240,23 @@ entity + mapper  →  mapper XML  →  service 接口  →  service 实现
 | 5 | `feat(M5): 授权申请查询 SQL` | `resources/mapper/CmsDownloadApplyMapper.xml` |
 | 6 | `feat(M5): 附件服务（MD5 秒传、密级授权、越权防护）` | `service/AttachmentService.java` `service/impl/AttachmentServiceImpl.java` `dto/DownloadFile.java` |
 | 7 | `feat(M5): 附件 REST 接口` | `controller/AttachmentController.java` |
-| 8 | `feat(M5-ui): 附件管理与授权审批页` | `static/attachment.html` `js/attachment.js` |
+| 8 | `feat(M5-ui): 附件管理与授权审批页` | `WEB-INF/views/attachment.jsp` `static/js/attachment.js` |
 | 9 | `feat(M6): 标签与文章标签实体` | `entity/CmsTag.java` `CmsArticleTag.java` `mapper/CmsTagMapper.java` `CmsArticleTagMapper.java` |
 | 10 | `feat(M6): 标签引用计数刷新 SQL` | `resources/mapper/CmsTagMapper.xml` |
 | 11 | `feat(M6): 标签服务` | `service/TagService.java` `service/impl/TagServiceImpl.java` |
 | 12 | `feat(M6): 标签与检索 REST 接口` | `controller/TagController.java` `SearchController.java` |
-| 13 | `feat(M6-ui): 标签云与检索页` | `static/search.html` `js/search.js` |
+| 13 | `feat(M6-ui): 标签云与检索页` | `WEB-INF/views/search.jsp` `static/js/search.js` |
 
 ---
 
 ## 五、提交数统计
 
-| 人员 | 分支 | 提交数 | 要求 ≥10 |
-|---|---|---|---|
-| 甲 | `feature/m1-m2-article-comment` | 13 | ✅ |
-| 乙 | `feature/m3-m4-audit-category` | 11 | ✅ |
-| 丙（组长） | `feature/m5-m6-attachment-tag` + 公共 9 | 22 | ✅ |
-| 合计 | — | **46 个提交 + 3 个合并提交** | — |
+| 人员 | 模块 | 分支 | 提交数 | 要求 ≥10 |
+|---|---|---|---|---|
+| 甲（组长） | M1 + M4 + 公共 | `feature/m1-m4-article-category` | 11 + 26 = **37** | ✅ |
+| 乙 | M2 + M3 | `feature/m2-m3-comment-audit` | **13** | ✅ |
+| 丙 | M5 + M6 | `feature/m5-m6-attachment-tag` | **13** | ✅ |
+| 合计 | — | — | **63 个提交 + 3 个合并提交** | — |
 
 ---
 
@@ -243,11 +266,13 @@ entity + mapper  →  mapper XML  →  service 接口  →  service 实现
 
 | 时间 | 谁 | 做什么 |
 |---|---|---|
-| 第 1 天 | 组长 | 公共提交 1~3，推送 `main` |
-| 第 2 天 | 组长 | 公共提交 4~9，推送 `main`，建三个分支并推送 |
-| 第 3 天 | 甲/乙/丙 | 各自分支：前一半模块（甲做 M1 的 7 个、乙做 M4 的 4 个、丙做 M5 的 8 个） |
-| 第 4 天 | 甲/乙/丙 | 各自分支：后一半模块，推送 |
-| 第 5 天 | 组长 | 三个分支开 Pull Request 合入 `main` |
+| 第 1 天 | 组长 | 公共提交 1~3（骨架、建表、文档），推送 `main` |
+| 第 2 天 | 组长 | 公共提交 4~12（配置、统一返回、异常、实体与 Mapper），推送 `main` |
+| 第 3 天 | 组长 | 公共提交 13~21（AOP、服务、接口、JSP 骨架），推送 `main`，**建三个分支并推送** |
+| 第 4 天 | 组长 | 公共提交 22~26 收尾；组长开始提交 M1 前 4 个 |
+| 第 5 天 | 甲/乙/丙 | 组长提交 M1+M4 剩余；乙提交 M2+M3 全部；丙提交 M5+M6 全部 |
+| 第 6 天 | 组长 | 三条分支开 Pull Request，按 甲→乙→丙 顺序合入 `main` |
+| 第 7 天 | 全员 | 收尾：README、验收清单、答辩演示准备 |
 
 > **关键**：`git push` 不会改变提交时间，时间是在 `commit` 那一刻定下的。所以要"看起来分了几天"，就必须真的分几天提交。
 

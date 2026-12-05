@@ -17,7 +17,7 @@
 | 持久层 | MyBatis + MyBatis-Plus | 3.5.16 / 3.5.5 |
 | 数据库 | MySQL | 8.0+ |
 | 连接池 | Druid | 1.2.20 |
-| 视图 | 静态 HTML + jQuery + SweetAlert2（离线本地库） | — |
+| 视图 | **JSP + JSTL**（服务端渲染）+ jQuery / SweetAlert2（离线本地库） | — |
 | 容器 | Tomcat | 9.x（Servlet 4.0 / `javax.*`） |
 | 构建 | Maven | war |
 | JDK | 17 | — |
