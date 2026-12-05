@@ -17,9 +17,10 @@ public interface CmsAttachmentService {
     /**
      * 文件上传：四道校验 → MD5 秒传判定 → 落盘 → 入库。
      *
-     * @return 存储名（UUID + 扩展名）
+     * @return 完整的附件记录（秒传命中时返回命中的那条，否则返回新入库的那条），
+     *         这样 Controller 可以直接把 id / storeName 回给前端
      */
-    String upload(MultipartFile file, CmsAttachment attachment);
+    CmsAttachment upload(MultipartFile file, CmsAttachment attachment);
 
     /**
      * 保存附件元信息（新增）。

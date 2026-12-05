@@ -126,4 +126,20 @@ public class CmsArticle {
     public void setDeleted(Integer deleted) {
         this.deleted = deleted;
     }
+
+    /**
+     * 栏目名称：数据库里没有这一列（表里只有 category_id），
+     * 由 PageController 在渲染页面前按 category_id 填进来，
+     * 所以必须标 exist = false，否则 MyBatis-Plus 会把它当成表字段拼进 SQL。
+     */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private String categoryName;
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
+    }
 }

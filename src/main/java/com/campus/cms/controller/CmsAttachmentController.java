@@ -50,8 +50,8 @@ public class CmsAttachmentController {
         attachment.setDownloadCount(0L);
         attachment.setStatus(1);
         attachment.setDeleted(0);
-        attachmentService.upload(file, attachment);
-        return attachment;
+        // Service 返回完整记录：秒传命中时是已有那条，否则是新入库那条
+        return attachmentService.upload(file, attachment);
     }
 
     /**

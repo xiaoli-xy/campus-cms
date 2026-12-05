@@ -93,8 +93,17 @@ public class PageController {
     public String index(Model model, HttpSession session) {
         shell(model, session, "index", "数据总览", "内容、审核、评论、附件的整体运行情况");
         model.addAttribute("overview", statService.overview());
-        model.addAttribute("latest", articleService
-                .page(1, 5, null, null, null, null, false).getRecords());
+        java.util.List<com.campus.cms.entity.CmsArticle> latest = articleService
+                .page(1, 5, null, null, null, null, false).getRecords();
+        // 首页要显示栏目名，表里只有 category_id，这里一次性查出来填上，避免 JSP 报 PropertyNotFoundException
+        java.util.Map<Long, String> categoryNames = new java.util.HashMap<>();
+        for (com.campus.cms.entity.CmsCategory c : categoryService.listEnabled()) {
+            categoryNames.put(c.getCategoryId(), c.getCategoryName());
+        }
+        for (com.campus.cms.entity.CmsArticle a : latest) {
+            a.setCategoryName(categoryNames.get(a.getCategoryId()));
+        }
+        model.addAttribute("latest", latest);
         if (hasPerm(session, "article:audit")) {
             model.addAttribute("myTasks", auditService.myTasks(currentUserId(session)));
         }

@@ -66,12 +66,12 @@ public class SpringMvcConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new UserContextInterceptor())
                 .addPathPatterns("/api/**", "/index", "/category", "/article/**",
-                        "/audit", "/comment", "/attachment", "/search", "/log")
+                        "/audit", "/comment", "/attachment", "/attachment/**", "/search", "/log")
                 .order(1);
 
         registry.addInterceptor(new LoginInterceptor())
                 .addPathPatterns("/api/**", "/index", "/category", "/article/**",
-                        "/audit", "/comment", "/attachment", "/search", "/log")
+                        "/audit", "/comment", "/attachment", "/attachment/**", "/search", "/log")
                 .excludePathPatterns("/api/user/login", "/api/user/register", "/login")
                 .order(2);
     }

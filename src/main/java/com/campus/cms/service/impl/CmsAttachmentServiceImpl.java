@@ -45,7 +45,7 @@ public class CmsAttachmentServiceImpl implements CmsAttachmentService {
     private String savePath;
 
     @Override
-    public String upload(MultipartFile file, CmsAttachment attachment) {
+    public CmsAttachment upload(MultipartFile file, CmsAttachment attachment) {
         // 1. 四道校验 + UUID 重命名（UploadUtils 内部完成）
         //    先算 MD5 再落盘，才能做到真正的秒传：命中就不写磁盘
         String originName = file.getOriginalFilename();
@@ -64,7 +64,8 @@ public class CmsAttachmentServiceImpl implements CmsAttachmentService {
                     exists.setArticleId(attachment.getArticleId());
                     attachmentMapper.updateById(exists);
                 }
-                return exists.getStoreName();
+                // 秒传命中：把已有记录整条返回，前端才有 id / storeName 可用
+                return exists;
             }
         }
 
@@ -80,7 +81,7 @@ public class CmsAttachmentServiceImpl implements CmsAttachmentService {
         attachment.setMd5(md5);
         attachment.setCreateTime(LocalDateTime.now());
         attachmentMapper.insert(attachment);
-        return storeName;
+        return attachment;
     }
 
     @Override
