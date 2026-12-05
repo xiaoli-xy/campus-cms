@@ -3,15 +3,22 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.campus.cms.mapper.CmsArticleTagMapper">
+<!--
+    注意：namespace 必须和 Mapper 接口全类名完全一致。
+    之前这里误写成了 CmsArticleTagMapper，导致两个 XML 争用同一个 namespace，
+    启动时会报 Mapped Statements collection already contains value for ...
+-->
+<mapper namespace="com.campus.cms.mapper.CmsAttachmentMapper">
 
-    <!-- 根据文章ID，关联查询文章的所有标签 -->
-    <select id="selectTagsByArticleId" resultType="com.campus.cms.entity.CmsTag">
-        SELECT t.*
-        FROM cms_tag t
-                 INNER JOIN cms_article_tag at
-        ON t.tag_id = at.tag_id
-        WHERE at.article_id = #{articleId}
+    <!-- 秒传：按 MD5 找未删除的同内容附件，命中则复用已有记录，不再落盘 -->
+    <select id="selectByMd5" resultType="com.campus.cms.entity.CmsAttachment">
+        SELECT attachment_id, origin_name, store_name, file_path, ext, file_size,
+               content_type, md5, secret_level, uploader_id, article_id,
+               download_count, status, create_time, deleted
+        FROM cms_attachment
+        WHERE md5 = #{md5}
+          AND deleted = 0
+        LIMIT 1
     </select>
 
 </mapper>

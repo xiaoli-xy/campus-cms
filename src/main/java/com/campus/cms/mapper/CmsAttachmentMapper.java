@@ -13,7 +13,8 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CmsAttachmentMapper extends BaseMapper<CmsAttachment> {
 
-    /* 你自己的自定义方法保留，例如：
+    /**
+     * 按 MD5 查未删除的同内容附件（MD5 秒传去重用）
+     */
     CmsAttachment selectByMd5(String md5);
-    */
 }

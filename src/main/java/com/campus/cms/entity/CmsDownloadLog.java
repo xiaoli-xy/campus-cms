@@ -1,16 +1,49 @@
 package com.campus.cms.entity;
 
-import java.util.Date;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
- * 附件下载日志
+ * 附件下载日志（丙 · M5）。
+ *
+ * <p>对应数据表 {@code cms_download_log}：
+ * log_id / attachment_id / user_id / origin_name / download_mode /
+ * client_ip / log_date / create_time。
+ *
+ * <p>{@code (attachment_id, user_id, log_date)} 上有唯一索引，
+ * 同一天同一人对同一附件只记一条，既防刷下载量也不让日志膨胀。
  */
+@TableName("cms_download_log")
 public class CmsDownloadLog {
+
+    /** 日志ID */
+    @TableId(value = "log_id", type = IdType.AUTO)
     private Long logId;
+
+    /** 附件ID */
     private Long attachmentId;
+
+    /** 下载人ID */
     private Long userId;
-    private Date downloadTime;
-    private String ip;
+
+    /** 下载时的文件名快照 */
+    private String originName;
+
+    /** 下载方式：SINGLE 单文件 / BATCH 批量 */
+    private String downloadMode;
+
+    /** 客户端IP */
+    private String clientIp;
+
+    /** 下载日期（按天去重计数） */
+    private LocalDate logDate;
+
+    /** 下载时间 */
+    private LocalDateTime createTime;
 
     public Long getLogId() {
         return logId;
@@ -36,19 +69,43 @@ public class CmsDownloadLog {
         this.userId = userId;
     }
 
-    public Date getDownloadTime() {
-        return downloadTime;
+    public String getOriginName() {
+        return originName;
     }
 
-    public void setDownloadTime(Date downloadTime) {
-        this.downloadTime = downloadTime;
+    public void setOriginName(String originName) {
+        this.originName = originName;
     }
 
-    public String getIp() {
-        return ip;
+    public String getDownloadMode() {
+        return downloadMode;
     }
 
-    public void setIp(String ip) {
-        this.ip = ip;
+    public void setDownloadMode(String downloadMode) {
+        this.downloadMode = downloadMode;
+    }
+
+    public String getClientIp() {
+        return clientIp;
+    }
+
+    public void setClientIp(String clientIp) {
+        this.clientIp = clientIp;
+    }
+
+    public LocalDate getLogDate() {
+        return logDate;
+    }
+
+    public void setLogDate(LocalDate logDate) {
+        this.logDate = logDate;
+    }
+
+    public LocalDateTime getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
     }
 }

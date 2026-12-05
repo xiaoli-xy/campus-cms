@@ -2,54 +2,72 @@ package com.campus.cms.service;
 
 import com.campus.cms.entity.CmsAttachment;
 import com.campus.cms.entity.CmsDownloadApply;
-import com.campus.cms.entity.CmsDownloadLog;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+/**
+ * 附件管理服务（丙 · M5）。
+ *
+ * <p>覆盖：上传四道校验、MD5 秒传、密级管控、下载授权申请与审批、
+ * 30 分钟时效授权、按天去重下载日志。
+ */
 public interface CmsAttachmentService {
+
     /**
-     * 文件上传
+     * 文件上传：四道校验 → MD5 秒传判定 → 落盘 → 入库。
+     *
+     * @return 存储名（UUID + 扩展名）
      */
     String upload(MultipartFile file, CmsAttachment attachment);
 
     /**
-     * 保存附件元信息（新增）
+     * 保存附件元信息（新增）。
      */
     void save(CmsAttachment attachment);
 
     /**
-     * 逻辑删除附件
+     * 逻辑删除附件（全局配置了 deleted 字段，实际是置 1）。
      */
     boolean removeById(Long id);
 
     /**
-     * 查询全部附件
+     * 查询全部附件。
      */
     List<CmsAttachment> listAll();
 
     /**
-     * 根据id查询附件
+     * 根据 id 查询附件。
      */
     CmsAttachment getById(Long id);
 
     /**
-     * 申请下载密级文件
+     * 下载前置校验：存在性、冻结、密级授权，通过后记录下载日志并累加下载次数。
+     *
+     * @param clientIp 客户端 IP，仅用于日志
+     * @return 待下载的附件元信息（含相对路径）
      */
-    void applyDownload(CmsDownloadApply apply);
+    CmsAttachment download(Long attachmentId, Long userId, String clientIp);
 
     /**
-     * 审核下载申请
+     * 提交机密附件下载授权申请。
      */
-    void auditApply(CmsDownloadApply apply);
+    void applyDownload(Long attachmentId, Long applicantId, String reason);
 
     /**
-     * 记录下载日志
+     * 审批下载授权申请。
+     *
+     * @param status 1 通过（同时写入 30 分钟有效期）/ 2 驳回
      */
-    void recordLog(CmsDownloadLog log);
+    void auditApply(Long applyId, Long approverId, Integer status);
 
     /**
-     * 校验是否可以直接下载（非密级 / 审核通过）
+     * 查询申请单（供列表展示，status 可空）。
+     */
+    List<CmsDownloadApply> listApply(Integer status);
+
+    /**
+     * 校验是否可以直接下载（非密级 / 已在有效期内的授权）。
      */
     boolean checkDownloadPermission(Long attachmentId, Long userId);
 }
