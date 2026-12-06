@@ -1,63 +1,81 @@
 package com.campus.cms.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 import java.time.LocalDateTime;
 
 /**
- * 附件表 cms_attachment
- * 注意：项目 pom.xml 没有 Lombok 依赖，此处不使用 @Data，全部手写 getter/setter。
+ * 附件元信息表。
+ *
+ * <p>对应数据表 {@code cms_attachment}。
  */
 @TableName("cms_attachment")
 public class CmsAttachment {
 
-    /** attachment_id BIGINT 主键 */
+    /** 附件ID */
     @TableId(value = "attachment_id", type = IdType.AUTO)
     private Long attachmentId;
 
-    /** origin_name 原始文件名 */
+    /** 原始文件名（仅存库，不用于拼路径） */
     private String originName;
 
-    /** store_name 存储文件名 */
+    /** 磁盘存储名：UUID + 扩展名 */
     private String storeName;
 
-    /** file_path 存储路径 */
+    /** 相对路径：用户名/yyyy/MM/存储名 */
     private String filePath;
 
-    /** ext 扩展名 */
+    /** 扩展名 */
     private String ext;
 
-    /** file_size 文件大小（字节） */
+    /** 文件大小（字节） */
     private Long fileSize;
 
-    /** content_type MIME 类型 */
+    /** MIME 类型 */
     private String contentType;
 
-    /** md5 文件摘要 */
+    /** 文件 MD5，用于秒传去重 */
     private String md5;
 
-    /** secret_level 密级 */
+    /** 密级：0公开 1内部 2机密 */
     private Integer secretLevel;
 
-    /** uploader_id 上传人 */
+    /** 上传人ID */
     private Long uploaderId;
 
-    /** article_id 所属文章 */
+    /** 关联文章ID */
     private Long articleId;
 
-    /** download_count 下载次数 */
-    private Long downloadCount;
+    /** 下载次数 */
+    private Integer downloadCount;
 
-    /** status 状态 */
+    /** 状态：1正常 0已冻结 */
     private Integer status;
 
-    /** create_time 创建时间 */
+    /** 上传时间 */
+    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
-    /** deleted 逻辑删除 */
+    /** 逻辑删除：0未删 1已删 */
+    @TableLogic
     private Integer deleted;
+
+    /** 上传人账号（关联查询填充，非本表字段） */
+    @TableField(exist = false)
+    private String uploaderName;
+
+    /** 关联文章标题（关联查询填充，非本表字段） */
+    @TableField(exist = false)
+    private String articleTitle;
+
+    /** 密级名称（展示用，非本表字段） */
+    @TableField(exist = false)
+    private String secretLevelName;
 
     public Long getAttachmentId() {
         return attachmentId;
@@ -147,11 +165,11 @@ public class CmsAttachment {
         this.articleId = articleId;
     }
 
-    public Long getDownloadCount() {
+    public Integer getDownloadCount() {
         return downloadCount;
     }
 
-    public void setDownloadCount(Long downloadCount) {
+    public void setDownloadCount(Integer downloadCount) {
         this.downloadCount = downloadCount;
     }
 
@@ -178,4 +196,29 @@ public class CmsAttachment {
     public void setDeleted(Integer deleted) {
         this.deleted = deleted;
     }
+
+    public String getUploaderName() {
+        return uploaderName;
+    }
+
+    public void setUploaderName(String uploaderName) {
+        this.uploaderName = uploaderName;
+    }
+
+    public String getArticleTitle() {
+        return articleTitle;
+    }
+
+    public void setArticleTitle(String articleTitle) {
+        this.articleTitle = articleTitle;
+    }
+
+    public String getSecretLevelName() {
+        return secretLevelName;
+    }
+
+    public void setSecretLevelName(String secretLevelName) {
+        this.secretLevelName = secretLevelName;
+    }
+
 }

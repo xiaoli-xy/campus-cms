@@ -2,19 +2,14 @@ package com.campus.cms.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.campus.cms.entity.CmsArticleTag;
-import com.campus.cms.entity.CmsTag;
 import org.apache.ibatis.annotations.Mapper;
 
-import java.util.List;
-
+/**
+ * 文章-标签关联表数据访问。
+ *
+ * <p>通用 CRUD 由 MyBatis-Plus 的 {@link BaseMapper} 提供；
+ * 多表关联、聚合统计等复杂 SQL 写在 resources/mapper/CmsArticleTagMapper.xml 中。
+ */
 @Mapper
 public interface CmsArticleTagMapper extends BaseMapper<CmsArticleTag> {
-
-    /**
-     * 根据文章id查询对应的标签集合（关联查询）
-     * @param articleId 文章id
-     * @return 标签列表
-     */
-    List<CmsTag> selectTagsByArticleId(Long articleId);
-
 }

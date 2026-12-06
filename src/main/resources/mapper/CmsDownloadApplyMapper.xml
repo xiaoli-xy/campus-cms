@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 下载授权申请 SQL（丙·M5 附件管理） -->
+<mapper namespace="com.campus.cms.mapper.CmsDownloadApplyMapper">
+
+    <resultMap id="applyMap" type="com.campus.cms.entity.CmsDownloadApply">
+        <id column="apply_id" property="applyId"/>
+        <result column="attachment_id" property="attachmentId"/>
+        <result column="applicant_id" property="applicantId"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="expire_time" property="expireTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="attachment_name" property="attachmentName"/>
+        <result column="applicant_name" property="applicantName"/>
+        <result column="approver_name" property="approverName"/>
+    </resultMap>
+
+    <sql id="applyWhere">
+        <where>
+            <if test="status != null">d.status = #{status}</if>
+        </where>
+    </sql>
+
+    <select id="selectApplyList" resultMap="applyMap">
+        SELECT d.apply_id, d.attachment_id, d.applicant_id, d.reason, d.status,
+               d.approver_id, d.expire_time, d.create_time,
+               a.origin_name AS attachment_name,
+               ua.username AS applicant_name,
+               ub.username AS approver_name
+        FROM cms_download_apply d
+                 LEFT JOIN cms_attachment a ON a.attachment_id = d.attachment_id
+                 LEFT JOIN sys_user ua ON ua.user_id = d.applicant_id
+                 LEFT JOIN sys_user ub ON ub.user_id = d.approver_id
+        <include refid="applyWhere"/>
+        ORDER BY d.status ASC, d.create_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countApplyList" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_download_apply d
+        <include refid="applyWhere"/>
+    </select>
+
+</mapper>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 标签 SQL（丙·M6 标签与内容检索） -->
+<mapper namespace="com.campus.cms.mapper.CmsTagMapper">
+
+    <!--
+        刷新引用计数：一条 SQL 算完全部标签。
+        WHERE tag_id > 0 是必须的——MyBatis-Plus 的防全表更新插件
+        会拦截没有 WHERE 的 UPDATE，直接报错。
+    -->
+    <update id="refreshUseCount">
+        UPDATE cms_tag t
+        SET t.use_count = (SELECT COUNT(*)
+                           FROM cms_article_tag at2
+                           WHERE at2.tag_id = t.tag_id)
+        WHERE t.tag_id &gt; 0
+    </update>
+
+</mapper>

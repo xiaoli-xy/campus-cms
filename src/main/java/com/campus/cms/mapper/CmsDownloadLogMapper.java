@@ -5,10 +5,10 @@ import com.campus.cms.entity.CmsDownloadLog;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 附件下载日志 Mapper。
+ * 附件下载日志表数据访问。
  *
- * <p>继承 {@link BaseMapper}，insert / selectCount 等通用方法由 MyBatis-Plus 生成，
- * 列名按实体字段自动映射，避免手写 XML 写错列。
+ * <p>通用 CRUD 由 MyBatis-Plus 的 {@link BaseMapper} 提供；
+ * 多表关联、聚合统计等复杂 SQL 写在 resources/mapper/CmsDownloadLogMapper.xml 中。
  */
 @Mapper
 public interface CmsDownloadLogMapper extends BaseMapper<CmsDownloadLog> {

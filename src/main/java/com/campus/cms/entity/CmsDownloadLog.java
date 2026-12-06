@@ -1,6 +1,8 @@
 package com.campus.cms.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
@@ -8,14 +10,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 附件下载日志（丙 · M5）。
+ * 附件下载日志表。
  *
- * <p>对应数据表 {@code cms_download_log}：
- * log_id / attachment_id / user_id / origin_name / download_mode /
- * client_ip / log_date / create_time。
- *
- * <p>{@code (attachment_id, user_id, log_date)} 上有唯一索引，
- * 同一天同一人对同一附件只记一条，既防刷下载量也不让日志膨胀。
+ * <p>对应数据表 {@code cms_download_log}。
  */
 @TableName("cms_download_log")
 public class CmsDownloadLog {
@@ -33,7 +30,7 @@ public class CmsDownloadLog {
     /** 下载时的文件名快照 */
     private String originName;
 
-    /** 下载方式：SINGLE 单文件 / BATCH 批量 */
+    /** 下载方式：SINGLE / BATCH */
     private String downloadMode;
 
     /** 客户端IP */
@@ -43,7 +40,16 @@ public class CmsDownloadLog {
     private LocalDate logDate;
 
     /** 下载时间 */
+    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
+
+    /** 下载人账号（关联查询填充，非本表字段） */
+    @TableField(exist = false)
+    private String username;
+
+    /** 附件名（关联查询填充，非本表字段） */
+    @TableField(exist = false)
+    private String attachmentName;
 
     public Long getLogId() {
         return logId;
@@ -108,4 +114,21 @@ public class CmsDownloadLog {
     public void setCreateTime(LocalDateTime createTime) {
         this.createTime = createTime;
     }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getAttachmentName() {
+        return attachmentName;
+    }
+
+    public void setAttachmentName(String attachmentName) {
+        this.attachmentName = attachmentName;
+    }
+
 }

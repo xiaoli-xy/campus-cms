@@ -1,73 +1,124 @@
 package com.campus.cms.util;
 
-import com.campus.cms.exception.BusinessException;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.File;
-import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * 上传工具类：四道校验 + UUID重命名
- * 校验项：文件非空、文件大小、后缀白名单、mime类型
+ * 上传工具（丙·M5 附件管理）。
+ *
+ * <p>只做纯计算，不碰磁盘也不碰数据库，便于单独测试。
+ * 三条安全规则都在这里：
+ * <ol>
+ *   <li>后缀白名单（不能只信前端）</li>
+ *   <li>大小上限（不能只信前端）</li>
+ *   <li>落盘文件名由服务端 UUID 生成（用户原始名只进数据库）</li>
+ * </ol>
  */
-public class UploadUtils {
+public final class UploadUtils {
 
-    // 允许的后缀
-    private static final List<String> ALLOW_SUFFIX = Arrays.asList("jpg", "png", "jpeg", "pdf", "doc", "docx");
-    // 最大 10MB
-    private static final long MAX_SIZE = 10 * 1024 * 1024;
+    /** 允许上传的后缀（小写、不含点） */
+    public static final Set<String> ALLOWED_EXTENSIONS = Collections.unmodifiableSet(
+            new HashSet<>(Arrays.asList(
+                    "pdf", "jpg", "jpeg", "png", "gif", "webp",
+                    "doc", "docx", "xls", "xlsx", "ppt", "pptx", "zip")));
+
+    private UploadUtils() {
+    }
 
     /**
-     * 上传主方法
-     * @param file 上传文件
-     * @param savePath 服务器存储目录物理路径
-     * @return 新文件名（UUID+后缀）
+     * 从原始文件名取扩展名：小写、不含点；没有扩展名返回空串。
+     * 同时去掉浏览器可能带上的路径（如 {@code C:\fakepath\a.pdf}）。
      */
-    public static String upload(MultipartFile file, String savePath) {
-        // ========== 第1道校验：文件不为空 ==========
-        if (file == null || file.isEmpty()) {
-            throw new BusinessException(400, "上传文件不能为空");
+    public static String getExtension(String originalFilename) {
+        if (originalFilename == null) {
+            return "";
         }
-
-        // ========== 第2道校验：文件大小 ==========
-        if (file.getSize() > MAX_SIZE) {
-            throw new BusinessException(400, "文件不能超过10MB");
+        String name = originalFilename.trim();
+        int slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
+        if (slash >= 0) {
+            name = name.substring(slash + 1);
         }
-
-        // 原始文件名
-        String originalName = file.getOriginalFilename();
-        assert originalName != null;
-        String suffix = originalName.substring(originalName.lastIndexOf(".") + 1).toLowerCase();
-
-        // ========== 第3道校验：后缀白名单 ==========
-        if (!ALLOW_SUFFIX.contains(suffix)) {
-            throw new BusinessException(400, "不支持该文件类型，允许：" + ALLOW_SUFFIX);
+        int dot = name.lastIndexOf('.');
+        if (dot <= 0 || dot == name.length() - 1) {
+            return "";
         }
+        return name.substring(dot + 1).toLowerCase(Locale.ROOT);
+    }
 
-        // ========== 第4道校验：MIME类型 ==========
-        String contentType = file.getContentType();
-        if (contentType == null || contentType.contains("exe") || contentType.contains("script")) {
-            throw new BusinessException(400, "非法文件类型");
+    /** 只取文件名部分，去掉客户端传来的路径 */
+    public static String safeFileName(String originalFilename) {
+        if (originalFilename == null) {
+            return "";
         }
+        String name = originalFilename.trim();
+        int slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
+        return slash >= 0 ? name.substring(slash + 1) : name;
+    }
 
-        // UUID重命名，防止重名覆盖
-        String newFileName = UUID.randomUUID() + "." + suffix;
-        File target = new File(savePath, newFileName);
+    /** 后缀是否在白名单内 */
+    public static boolean isAllowedExtension(String originalFilename) {
+        return ALLOWED_EXTENSIONS.contains(getExtension(originalFilename));
+    }
 
-        // 目录不存在自动创建
-        if (!target.getParentFile().exists()) {
-            target.getParentFile().mkdirs();
+    /** 大小是否合法：大于 0 且不超过上限 */
+    public static boolean isAllowedSize(long fileSize, long maxBytes) {
+        return fileSize > 0 && fileSize <= maxBytes;
+    }
+
+    /**
+     * 生成磁盘存储名：UUID + 原扩展名。
+     *
+     * <p>为什么不能直接用用户上传的文件名：
+     * 同名文件会互相覆盖；文件名里的 {@code ../} 可能造成路径穿越；
+     * 中文名在部分文件系统上还可能乱码。
+     */
+    public static String buildStoreName(String originalFilename) {
+        String uuid = UUID.randomUUID().toString().replace("-", "");
+        String ext = getExtension(originalFilename);
+        return ext.isEmpty() ? uuid : uuid + "." + ext;
+    }
+
+    /**
+     * 拼装相对路径：{@code 用户名/yyyy/MM/存储名}。
+     *
+     * <p>按日期分目录，避免单目录堆积几十万个文件导致 {@code list()} 变慢。
+     * 只拼相对路径，绝对根目录由配置项 {@code file.upload-dir} 决定。
+     */
+    public static String buildRelativePath(String username, java.time.LocalDateTime time, String storeName) {
+        String month = String.format("%04d/%02d", time.getYear(), time.getMonthValue());
+        String user = (username == null || username.trim().isEmpty()) ? "anonymous" : username.trim();
+        return user + "/" + month + "/" + storeName;
+    }
+
+    /**
+     * 把相对路径解析成绝对路径，并做路径穿越校验。
+     *
+     * <p>{@code normalize()} 会把 {@code a/../../b} 化简成 {@code ../b}，
+     * 再用 {@code startsWith(root)} 判断是否还在根目录内。
+     * 少任何一步都可能读到系统文件。
+     */
+    public static Path resolveSafely(String uploadDir, String relativePath) {
+        Path root = java.nio.file.Paths.get(uploadDir).toAbsolutePath().normalize();
+        Path target = root.resolve(relativePath).normalize();
+        if (!target.startsWith(root)) {
+            throw new IllegalArgumentException("文件路径不合法");
         }
+        return target;
+    }
 
-        try {
-            file.transferTo(target);
-        } catch (IOException e) {
-            throw new BusinessException(500, "文件保存失败：" + e.getMessage());
-        }
-        return newFileName;
+    /** 白名单后缀的展示文案 */
+    public static String allowedExtensionText() {
+        return String.join(" / ", new java.util.TreeSet<>(ALLOWED_EXTENSIONS));
+    }
+
+    /** 全部允许后缀（前端 accept 属性用） */
+    public static List<String> allowedList() {
+        return new java.util.ArrayList<>(new java.util.TreeSet<>(ALLOWED_EXTENSIONS));
     }
 }
-

@@ -1,30 +1,39 @@
 package com.campus.cms.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 import java.time.LocalDateTime;
 
 /**
- * 标签表 cms_tag
- * 列：tag_id BIGINT, tag_name VARCHAR(30), tag_color VARCHAR(20),
- *     use_count INT, status TINYINT, create_time DATETIME
+ * 标签表。
+ *
+ * <p>对应数据表 {@code cms_tag}。
  */
 @TableName("cms_tag")
 public class CmsTag {
 
+    /** 标签ID */
     @TableId(value = "tag_id", type = IdType.AUTO)
     private Long tagId;
 
+    /** 标签名 */
     private String tagName;
 
+    /** 标签颜色 */
     private String tagColor;
 
+    /** 被引用次数（标签云权重） */
     private Integer useCount;
 
+    /** 状态：1启用 0停用 */
     private Integer status;
 
+    /** 创建时间 */
+    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
     public Long getTagId() {
@@ -74,4 +83,5 @@ public class CmsTag {
     public void setCreateTime(LocalDateTime createTime) {
         this.createTime = createTime;
     }
+
 }

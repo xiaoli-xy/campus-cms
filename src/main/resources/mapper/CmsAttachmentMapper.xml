@@ -1,14 +1,98 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper
-        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-
-<!--
-    附件模块目前全部使用 MyBatis-Plus 的 BaseMapper 通用方法
-    （insert / selectById / selectList / updateById / deleteById / selectCount），
-    秒传查询在 CmsAttachmentServiceImpl 里用 LambdaQueryWrapper 完成，
-    因此这里保留一个空的 mapper 作为占位，不要写与 BaseMapper 同名的语句。
--->
+<!-- 附件 SQL（丙·M5 附件管理） -->
 <mapper namespace="com.campus.cms.mapper.CmsAttachmentMapper">
+
+    <resultMap id="attachmentMap" type="com.campus.cms.entity.CmsAttachment">
+        <id column="attachment_id" property="attachmentId"/>
+        <result column="origin_name" property="originName"/>
+        <result column="store_name" property="storeName"/>
+        <result column="file_path" property="filePath"/>
+        <result column="ext" property="ext"/>
+        <result column="file_size" property="fileSize"/>
+        <result column="content_type" property="contentType"/>
+        <result column="md5" property="md5"/>
+        <result column="secret_level" property="secretLevel"/>
+        <result column="uploader_id" property="uploaderId"/>
+        <result column="article_id" property="articleId"/>
+        <result column="download_count" property="downloadCount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="deleted" property="deleted"/>
+        <result column="uploader_name" property="uploaderName"/>
+        <result column="article_title" property="articleTitle"/>
+        <result column="secret_level_name" property="secretLevelName"/>
+    </resultMap>
+
+    <sql id="attachmentColumns">
+        a.attachment_id, a.origin_name, a.store_name, a.file_path, a.ext, a.file_size,
+        a.content_type, a.md5, a.secret_level, a.uploader_id, a.article_id,
+        a.download_count, a.status, a.create_time, a.deleted,
+        u.username AS uploader_name,
+        ar.title AS article_title,
+        CASE a.secret_level
+            WHEN 0 THEN '公开'
+            WHEN 1 THEN '内部'
+            WHEN 2 THEN '机密'
+            ELSE '未定义'
+        END AS secret_level_name
+    </sql>
+
+    <sql id="attachmentWhere">
+        <where>
+            a.deleted = 0
+            <if test="keyword != null and keyword != ''">
+                AND a.origin_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="secretLevel != null">
+                AND a.secret_level = #{secretLevel}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectFilePathById" resultType="java.lang.String">
+        SELECT file_path
+        FROM cms_attachment
+        WHERE attachment_id = #{attachmentId}
+          AND deleted = 0
+    </select>
+
+    <select id="selectPageList" resultMap="attachmentMap">
+        SELECT <include refid="attachmentColumns"/>
+        FROM cms_attachment a
+                 LEFT JOIN sys_user u ON u.user_id = a.uploader_id
+                 LEFT JOIN cms_article ar ON ar.article_id = a.article_id
+        <include refid="attachmentWhere"/>
+        ORDER BY a.attachment_id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPageList" resultType="long">
+        SELECT COUNT(*)
+        FROM cms_attachment a
+        <include refid="attachmentWhere"/>
+    </select>
+
+    <update id="increaseDownloadCount">
+        UPDATE cms_attachment
+        SET download_count = download_count + 1
+        WHERE attachment_id = #{attachmentId}
+    </update>
+
+    <!--
+        下载排行。
+        注意：这里必须把 cms_article 也 JOIN 进来 —— 共享的 attachmentColumns
+        片段里用到了 ar.title，少一个 JOIN 就会报 Unknown column 'ar.title'。
+    -->
+    <select id="selectTopDownloaded" resultMap="attachmentMap">
+        SELECT <include refid="attachmentColumns"/>
+        FROM cms_attachment a
+                 LEFT JOIN sys_user u ON u.user_id = a.uploader_id
+                 LEFT JOIN cms_article ar ON ar.article_id = a.article_id
+        WHERE a.deleted = 0
+        ORDER BY a.download_count DESC, a.attachment_id DESC
+        LIMIT #{limit}
+    </select>
 
 </mapper>

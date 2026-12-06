@@ -1,142 +1,156 @@
 package com.campus.cms.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.campus.cms.entity.CmsArticleTag;
 import com.campus.cms.entity.CmsTag;
+import com.campus.cms.exception.BusinessException;
 import com.campus.cms.mapper.CmsArticleTagMapper;
 import com.campus.cms.mapper.CmsTagMapper;
 import com.campus.cms.service.TagService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+/**
+ * 标签服务实现（丙·M6）。
+ */
 @Service
 public class TagServiceImpl implements TagService {
 
     @Autowired
-    private CmsTagMapper cmsTagMapper;
+    private CmsTagMapper tagMapper;
 
     @Autowired
     private CmsArticleTagMapper articleTagMapper;
 
     @Override
-    public void addTag(CmsTag tag) {
-        if (tag.getStatus() == null) {
-            tag.setStatus(1);
-        }
-        if (tag.getUseCount() == null) {
-            tag.setUseCount(0);
-        }
-        cmsTagMapper.insert(tag);
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteTag(Long tagId) {
-        // 先删除关联（同时让被解绑的标签引用数回退）
-        List<CmsArticleTag> relations = articleTagMapper.selectList(
-                new LambdaQueryWrapper<CmsArticleTag>().eq(CmsArticleTag::getTagId, tagId));
-        if (relations != null) {
-            for (CmsArticleTag relation : relations) {
-                unbindArticleTag(relation.getArticleId(), tagId);
-            }
-        }
-
-        // 删除标签
-        cmsTagMapper.deleteById(tagId);
-    }
-
-    @Override
     public List<CmsTag> listAll() {
-        return cmsTagMapper.selectList(null);
+        return tagMapper.selectList(new LambdaQueryWrapper<CmsTag>()
+                .eq(CmsTag::getStatus, 1)
+                .orderByDesc(CmsTag::getUseCount)
+                .orderByAsc(CmsTag::getTagId));
     }
 
     @Override
     public List<CmsTag> cloud() {
-        LambdaQueryWrapper<CmsTag> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(CmsTag::getStatus, 1)
+        return tagMapper.selectList(new LambdaQueryWrapper<CmsTag>()
+                .eq(CmsTag::getStatus, 1)
+                .gt(CmsTag::getUseCount, 0)
                 .orderByDesc(CmsTag::getUseCount)
-                .orderByAsc(CmsTag::getTagId);
-        return cmsTagMapper.selectList(wrapper);
-    }
-
-    @Override
-    public void bindArticleTag(Long articleId, Long tagId) {
-        if (articleId == null || tagId == null) {
-            return;
-        }
-        // 幂等：已绑定就直接返回，避免重复插入撞唯一键 uk_article_tag
-        Long exists = articleTagMapper.selectCount(new LambdaQueryWrapper<CmsArticleTag>()
-                .eq(CmsArticleTag::getArticleId, articleId)
-                .eq(CmsArticleTag::getTagId, tagId));
-        if (exists != null && exists > 0) {
-            return;
-        }
-
-        CmsArticleTag articleTag = new CmsArticleTag();
-        articleTag.setArticleId(articleId);
-        articleTag.setTagId(tagId);
-        articleTagMapper.insert(articleTag);
-
-        // 引用数 +1：直接让数据库自增，避免并发下「先查后改」丢更新
-        cmsTagMapper.update(null, new LambdaUpdateWrapper<CmsTag>()
-                .setSql("use_count = use_count + 1")
-                .eq(CmsTag::getTagId, tagId));
-    }
-
-    @Override
-    public void unbindArticleTag(Long articleId, Long tagId) {
-        if (articleId == null || tagId == null) {
-            return;
-        }
-        int deleted = articleTagMapper.delete(new LambdaQueryWrapper<CmsArticleTag>()
-                .eq(CmsArticleTag::getArticleId, articleId)
-                .eq(CmsArticleTag::getTagId, tagId));
-
-        // 只有真的删掉了关联记录，引用数才 -1，且不会减成负数
-        if (deleted > 0) {
-            cmsTagMapper.update(null, new LambdaUpdateWrapper<CmsTag>()
-                    .setSql("use_count = use_count - 1")
-                    .eq(CmsTag::getTagId, tagId)
-                    .apply("use_count > 0"));
-        }
-    }
-
-    @Override
-    public List<CmsTag> getTagsByArticleId(Long articleId) {
-        if (articleId == null) {
-            return new ArrayList<>();
-        }
-        return articleTagMapper.selectTagsByArticleId(articleId);
+                .orderByAsc(CmsTag::getTagId));
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public Long create(CmsTag tag) {
+        validate(tag);
+        Long exists = tagMapper.selectCount(new LambdaQueryWrapper<CmsTag>()
+                .eq(CmsTag::getTagName, tag.getTagName().trim()));
+        if (exists != null && exists > 0) {
+            throw new BusinessException("标签「" + tag.getTagName().trim() + "」已存在");
+        }
+        tag.setTagId(null);
+        tag.setTagName(tag.getTagName().trim());
+        if (!StringUtils.hasText(tag.getTagColor())) {
+            tag.setTagColor("#0d6efd");
+        }
+        if (tag.getUseCount() == null) {
+            tag.setUseCount(0);
+        }
+        if (tag.getStatus() == null) {
+            tag.setStatus(1);
+        }
+        tagMapper.insert(tag);
+        return tag.getTagId();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void update(CmsTag tag) {
+        if (tag.getTagId() == null) {
+            throw new BusinessException("标签ID不能为空");
+        }
+        validate(tag);
+        Long dup = tagMapper.selectCount(new LambdaQueryWrapper<CmsTag>()
+                .eq(CmsTag::getTagName, tag.getTagName().trim())
+                .ne(CmsTag::getTagId, tag.getTagId()));
+        if (dup != null && dup > 0) {
+            throw new BusinessException("已存在同名标签");
+        }
+        tag.setTagName(tag.getTagName().trim());
+        tagMapper.updateById(tag);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long tagId) {
+        CmsTag tag = tagMapper.selectById(tagId);
+        if (tag == null) {
+            throw new BusinessException("标签不存在");
+        }
+        // 先解绑文章，再删标签，保证关联表不留孤儿行
+        articleTagMapper.delete(new LambdaQueryWrapper<CmsArticleTag>()
+                .eq(CmsArticleTag::getTagId, tagId));
+        tagMapper.deleteById(tagId);
+    }
+
+    /**
+     * 重新绑定标签：先删旧关联，再插新关联，最后刷新引用计数。
+     *
+     * <p>整个过程在一个事务里，避免「旧关联已删、新关联没插上」的中间态。
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void bindTags(Long articleId, List<Long> tagIds) {
         if (articleId == null) {
-            return;
+            throw new BusinessException("文章ID不能为空");
         }
-        // 1. 先清空原有的（走 unbind，顺便把 use_count 回退）
-        List<CmsTag> old = getTagsByArticleId(articleId);
-        if (old != null) {
-            for (CmsTag t : old) {
-                unbindArticleTag(articleId, t.getTagId());
-            }
-        }
-        // 2. 再写入新的；tagIds 为空表示解绑全部
+        articleTagMapper.delete(new LambdaQueryWrapper<CmsArticleTag>()
+                .eq(CmsArticleTag::getArticleId, articleId));
+
         if (tagIds != null && !tagIds.isEmpty()) {
-            for (Long tagId : tagIds) {
-                bindArticleTag(articleId, tagId);
+            // 去重并保持顺序，防止前端传来重复ID触发唯一索引冲突
+            Set<Long> distinct = new LinkedHashSet<>(tagIds);
+            for (Long tagId : distinct) {
+                if (tagId == null) {
+                    continue;
+                }
+                if (tagMapper.selectById(tagId) == null) {
+                    throw new BusinessException("标签不存在：" + tagId);
+                }
+                CmsArticleTag link = new CmsArticleTag();
+                link.setArticleId(articleId);
+                link.setTagId(tagId);
+                articleTagMapper.insert(link);
             }
         }
+        tagMapper.refreshUseCount();
     }
 
     @Override
     public List<CmsTag> tagsOfArticle(Long articleId) {
-        return getTagsByArticleId(articleId);
+        List<CmsArticleTag> links = articleTagMapper.selectList(
+                new LambdaQueryWrapper<CmsArticleTag>().eq(CmsArticleTag::getArticleId, articleId));
+        if (links.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> ids = links.stream().map(CmsArticleTag::getTagId).collect(Collectors.toList());
+        return tagMapper.selectBatchIds(ids);
+    }
+
+    private void validate(CmsTag tag) {
+        if (!StringUtils.hasText(tag.getTagName())) {
+            throw new BusinessException("标签名不能为空");
+        }
+        if (tag.getTagName().trim().length() > 30) {
+            throw new BusinessException("标签名不能超过 30 个字");
+        }
     }
 }
