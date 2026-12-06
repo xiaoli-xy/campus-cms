@@ -47,6 +47,23 @@
 
         bindEvents();
         loadTree();
+
+        // 只读账号（如 chief1 / zhangsan）没有任何 category:* 权限：
+        // 隐藏新增表单并给出提示，避免出现"操作列一片空白"让人以为坏了
+        var canAny = App.hasPerm('category:add')
+            || App.hasPerm('category:edit')
+            || App.hasPerm('category:delete');
+        if (!canAny) {
+            $('#formCard').hide();
+            $('#treeBox').closest('.card').before(
+                '<div class="card" style="border-left:3px solid #a8442c">'
+                + '<div class="cell-muted" style="font-size:13px">'
+                + '当前账号（' + App.escape(App.user && App.user.roles ? App.user.roles : '') + '）只有栏目的查看权限，'
+                + '新增 / 编辑 / 停用 / 删除按钮不会显示。<br>'
+                + '用 <b>admin</b> 或 <b>editor1</b> 登录可以看到完整操作。'
+                + '</div></div>'
+            );
+        }
     }).catch(function () { });
 
     function bindEvents() {
@@ -102,6 +119,10 @@
             }
             if (canDel) {
                 actions += '<button class="btn btn-danger btn-sm" data-act="del" data-id="' + c.categoryId + '">删除</button>';
+            }
+            if (!actions) {
+                // 没有权限时不留空白列，明确写出来
+                actions = '<span class="cell-muted">无权限</span>';
             }
 
             return '<tr>'
