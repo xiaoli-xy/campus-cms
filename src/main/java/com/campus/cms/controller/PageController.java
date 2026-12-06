@@ -48,7 +48,8 @@ public class PageController {
             {"comment",    "评论与举报", "/comment",    null},
             {"attachment", "附件管理",   "/attachment", null},
             {"search",     "标签检索",   "/search",     null},
-            {"log",        "操作日志",   "/log",        "log:view"}
+            {"log",        "操作日志",   "/log",        "log:view"},
+            {"user",       "用户管理",   "/users",      "user:manage"}
     };
 
     @Autowired
@@ -154,6 +155,24 @@ public class PageController {
     public String log(Model model, HttpSession session) {
         shell(model, session, "log", "操作日志", "由 AOP 切面自动记录：谁、什么时间、调了什么接口、耗时多久");
         return "log";
+    }
+
+    /**
+     * 用户管理页。
+     *
+     * <p>菜单项本身要求 {@code user:manage}，没有该权限的账号连入口都看不到；
+     * 页面内的"分配角色"按钮另外受 {@code user:assign} 控制，
+     * 接口层由 {@code PermissionAspect} 兜底。
+     */
+    @GetMapping("/users")
+    public String users(Model model, HttpSession session) {
+        // 服务端也要拦一道：没有 user:manage 的账号直接回首页，
+        // 不能只靠前端隐藏菜单（直接输 URL 也能绕过前端）
+        if (!hasPerm(session, "user:manage")) {
+            return "redirect:/index";
+        }
+        shell(model, session, "user", "用户管理", "查看后台账号并分配角色；角色决定该账号能调用哪些接口");
+        return "user";
     }
 
     // ------------------------------------------------------------------

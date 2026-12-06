@@ -47,6 +47,50 @@
             </div>
 
             <button type="submit" class="submit" id="loginBtn">登 录</button>
+
+            <div class="line-aux" style="justify-content:center;margin-top:2px">
+                <span style="color:#8a8a8a">还没有账号？</span>
+                <a href="#" id="toRegister" style="margin-left:4px">注册一个</a>
+            </div>
+        </form>
+
+        <%-- 注册表单：默认隐藏，点“注册一个”切换过来 --%>
+        <form id="registerForm" class="frame-body" autocomplete="off" style="display:none">
+
+            <div class="line">
+                <label for="regUsername">账号</label>
+                <input type="text" id="regUsername" placeholder="3~50 位，登录用" required>
+            </div>
+
+            <div class="line">
+                <label for="regRealName">姓名</label>
+                <input type="text" id="regRealName" placeholder="选填，用于显示">
+            </div>
+
+            <div class="line">
+                <label for="regEmail">邮箱</label>
+                <input type="text" id="regEmail" placeholder="选填，如 xxx@qq.com">
+            </div>
+
+            <div class="line">
+                <label for="regPassword">密码</label>
+                <div class="line-pwd">
+                    <input type="password" id="regPassword" placeholder="至少 6 位" required>
+                    <button type="button" id="regTogglePwd">显示</button>
+                </div>
+            </div>
+
+            <div class="line">
+                <label for="regPassword2">确认密码</label>
+                <input type="password" id="regPassword2" placeholder="再输一次" required>
+            </div>
+
+            <button type="submit" class="submit" id="registerBtn">注 册</button>
+
+            <div class="line-aux" style="justify-content:center;margin-top:2px">
+                <span style="color:#8a8a8a">已有账号？</span>
+                <a href="#" id="toLogin" style="margin-left:4px">返回登录</a>
+            </div>
         </form>
 
         <footer class="frame-foot">
