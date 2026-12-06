@@ -50,7 +50,7 @@
             + '</div>'
         );
 
-        $('#btnBack').on('click', function () { window.location.href = 'article.html'; });
+        $('#btnBack').on('click', function () { window.location.href = App.CTX + '/article'; });
         $('#btnSave').on('click', save);
 
         loadCategories();
@@ -156,10 +156,10 @@
                     if (r.isConfirmed) {
                         App.put('/articles/batch-submit', [newId]).then(function () {
                             App.ok('已提交审核');
-                            window.location.href = 'article.html';
+                            window.location.href = App.CTX + '/article';
                         }).catch(App.err);
                     } else {
-                        window.location.href = 'article.html';
+                        window.location.href = App.CTX + '/article';
                     }
                 });
             }).catch(App.err);

@@ -54,6 +54,18 @@
             + '  <div id="listBox"><div class="loading">加载中…</div></div>'
             + '  <div id="pagerBox"></div>'
             + '</div>'
+
+            // 详情抽屉：转成 JSP 后页面上没有这段骨架了，必须由脚本自己创建，
+            // 否则 openDetail() 里的 $('#drawer').addClass('show') 作用在空集合上，
+            // 表现就是“点详情没反应”。
+            + '<div class="drawer-mask" id="drawerMask"></div>'
+            + '<aside class="drawer" id="drawer">'
+            + '  <div class="drawer-head">'
+            + '    <h3 id="drawerTitle">文章详情</h3>'
+            + '    <button type="button" class="drawer-close" id="drawerClose">×</button>'
+            + '  </div>'
+            + '  <div class="drawer-body" id="drawerBody"></div>'
+            + '</aside>'
         );
 
         bindEvents();
@@ -71,7 +83,7 @@
         $('#fKeyword').on('keydown', function (e) {
             if (e.key === 'Enter') { state.page = 1; collectFilters(); loadList(); }
         });
-        $('#btnNew').on('click', function () { window.location.href = 'articleEdit.html'; });
+        $('#btnNew').on('click', function () { window.location.href = App.CTX + '/article/edit'; });
 
         $('#btnBatchSubmit').on('click', function () { batch('batch-submit', '提交审核'); });
         $('#btnBatchOffline').on('click', function () { batch('batch-offline', '下架'); });
@@ -184,7 +196,7 @@
             var act = $(this).data('act');
             var id = $(this).data('id');
             if (act === 'detail') { openDetail(id); }
-            if (act === 'edit') { window.location.href = 'articleEdit.html?id=' + id; }
+            if (act === 'edit') { window.location.href = App.CTX + '/article/edit?id=' + id; }
             if (act === 'offline') { applyOffline(id); }
             if (act === 'del') { removeOne(id); }
         });
