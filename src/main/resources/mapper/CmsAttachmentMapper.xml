@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    附件模块目前全部使用 MyBatis-Plus 的 BaseMapper 通用方法
+    （insert / selectById / selectList / updateById / deleteById / selectCount），
+    秒传查询在 CmsAttachmentServiceImpl 里用 LambdaQueryWrapper 完成，
+    因此这里保留一个空的 mapper 作为占位，不要写与 BaseMapper 同名的语句。
+-->
+<mapper namespace="com.campus.cms.mapper.CmsAttachmentMapper">
+
+</mapper>
