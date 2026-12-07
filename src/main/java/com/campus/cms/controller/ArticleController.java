@@ -57,10 +57,25 @@ public class ArticleController {
         return Result.ok(articleService.page(page, size, keyword, categoryId, status, sortField, asc));
     }
 
-    /** 文章详情（含栏目名、作者名、标签，并累加浏览量） */
+    /**
+     * 文章详情（含栏目名、作者名、标签）。
+     *
+     * <p>这个接口给「详情」抽屉用，会累加浏览量——但只有已发布的文章才真正 +1。
+     */
     @GetMapping("/{articleId}")
     public Result<CmsArticle> detail(@PathVariable Long articleId) {
-        return Result.ok(articleService.detail(articleId));
+        return Result.ok(articleService.detail(articleId, true));
+    }
+
+    /**
+     * 编辑页取数：同样返回完整详情，但<b>不累加浏览量</b>。
+     *
+     * <p>作者改稿、审核人查稿都不是"浏览"，如果走 {@code /{id}} 会把浏览量刷高，
+     * 所以编辑页单独用这个接口。
+     */
+    @GetMapping("/{articleId}/edit")
+    public Result<CmsArticle> detailForEdit(@PathVariable Long articleId) {
+        return Result.ok(articleService.detail(articleId, false));
     }
 
     /** 新增文章（草稿） */

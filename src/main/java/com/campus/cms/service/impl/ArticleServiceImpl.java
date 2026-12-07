@@ -97,7 +97,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public CmsArticle detail(Long articleId) {
+    public CmsArticle detail(Long articleId, boolean countView) {
         if (articleId == null) {
             throw new BusinessException("文章ID不能为空");
         }
@@ -117,7 +117,13 @@ public class ArticleServiceImpl implements ArticleService {
         article.setTagIds(tagService.tagsOfArticle(articleId)
                 .stream().map(t -> t.getTagId()).collect(java.util.stream.Collectors.toList()));
 
-        articleMapper.increaseViewCount(articleId);
+        // 两个条件都满足才计数：
+        //   ① 调用方要求计数（编辑页 / 审核页取数不计数）
+        //   ② 文章已发布（草稿、待审核被反复打开不应算作浏览）
+        if (countView && ArticleStatus.PUBLISHED == article.getStatus()) {
+            articleMapper.increaseViewCount(articleId);
+            article.setViewCount((article.getViewCount() == null ? 0 : article.getViewCount()) + 1);
+        }
         return article;
     }
 

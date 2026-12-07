@@ -23,8 +23,16 @@ public interface ArticleService {
                                 Long categoryId, Integer status,
                                 String sortField, boolean asc);
 
-    /** 文章详情（含栏目名、作者名、标签），并累加浏览量 */
-    CmsArticle detail(Long articleId);
+    /**
+     * 文章详情（含栏目名、作者名、标签）。
+     *
+     * @param countView 是否累加浏览量。
+     *                  <p>「详情」按钮传 true；编辑页取数传 false，
+     *                  否则作者每次改稿都会把自己的文章刷成热门。
+     *                  <p>另外只有「已发布」的文章才真正计数——
+     *                  草稿、待审核的稿子被审核人反复打开不应算作浏览。
+     */
+    CmsArticle detail(Long articleId, boolean countView);
 
     /**
      * 新增文章（草稿），同时写入第 1 版快照。

@@ -100,7 +100,8 @@
     }
 
     function loadArticle() {
-        App.get('/articles/' + articleId).then(function (a) {
+        // 用 /edit 取数：不累加浏览量，避免作者改稿把自己的文章刷成热门
+        App.get('/articles/' + articleId + '/edit').then(function (a) {
             currentVersion = a.version;
             currentStatus = a.status;
             $('#fTitle').val(a.title);
