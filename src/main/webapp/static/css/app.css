@@ -688,3 +688,81 @@ a {
     border-left: 3px solid var(--line);
     color: var(--ink-3);
 }
+/* ---------------- 文章预览页：整篇阅读 ---------------- */
+.article-lead {
+    max-width: 760px;
+    margin: 0 auto 26px;
+    padding: 14px 18px;
+    background: #f7f4ee;
+    border-left: 3px solid var(--brand);
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--ink-2);
+}
+
+.article-full {
+    max-width: 760px;
+    margin: 0 auto;
+    font-size: 15px;
+    line-height: 2.05;
+    color: var(--ink);
+    font-family: var(--serif);
+}
+
+.article-full p {
+    margin: 0 0 18px;
+    text-indent: 2em;
+}
+
+.article-full p:last-child {
+    margin-bottom: 0;
+}
+
+.article-full h1,
+.article-full h2,
+.article-full h3 {
+    margin: 26px 0 14px;
+    color: var(--brand-dk);
+    text-indent: 0;
+}
+
+.article-full img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 18px auto;
+}
+
+.article-full blockquote {
+    margin: 0 0 18px;
+    padding: 6px 0 6px 16px;
+    border-left: 3px solid var(--line);
+    color: var(--ink-3);
+    text-indent: 0;
+}
+
+.article-full table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-family: var(--sans);
+    font-size: 13px;
+}
+
+.article-full th,
+.article-full td {
+    border: 1px solid var(--line-2);
+    padding: 8px 10px;
+}
+
+.article-tags {
+    max-width: 760px;
+    margin: 26px auto 4px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-2);
+    font-size: 12px;
+}
+
+.article-tags .tag-chip {
+    margin-right: 6px;
+}

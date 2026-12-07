@@ -301,9 +301,13 @@
                 + (a.publishTime ? '　发布 ' + App.fmtTime(a.publishTime) : '　尚未发布')
                 + '</div>'
                 + (a.summary ? '<div class="detail-summary">' + App.escape(a.summary) + '</div>' : '')
-                + '<article class="article-read">'
+                + '<div class="article-read">'
                 + (a.content && $.trim(a.content).length ? a.content : '<p class="cell-muted">（本篇暂无正文）</p>')
-                + '</article>'
+                + '</div>'
+                + '<div style="margin:12px 0 4px">'
+                + '<button class="btn btn-sm" id="btnReadFull">阅读全文 ↗</button>'
+                + '<span class="cell-muted" style="margin-left:8px;font-size:12px">以网页形式打开整篇内容</span>'
+                + '</div>'
                 + '<h4 style="font-size:14px;margin:22px 0 12px">状态轨迹</h4>'
                 + '<ul class="timeline" id="flowList"><li class="cell-muted">加载中…</li></ul>'
                 + '<h4 style="font-size:14px;margin:22px 0 12px">审批记录</h4>'
@@ -311,6 +315,10 @@
                 + '<h4 style="font-size:14px;margin:22px 0 12px">版本历史</h4>'
                 + '<div id="versionList" class="cell-muted">加载中…</div>'
             );
+
+            $('#btnReadFull').on('click', function () {
+                window.location.href = App.CTX + '/article/view?id=' + id;
+            });
 
             loadFlows(id);
             loadRecords(id);

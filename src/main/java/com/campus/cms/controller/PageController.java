@@ -125,6 +125,12 @@ public class PageController {
         return "articleEdit";
     }
 
+    @GetMapping("/article/view")
+    public String articleView(Model model, HttpSession session) {
+        shell(model, session, "article", "文章预览", "以普通网页的方式完整阅读一篇内容");
+        return "articleView";
+    }
+
     @GetMapping("/audit")
     public String audit(Model model, HttpSession session) {
         shell(model, session, "audit", "待办审批", "两级审批：栏目编辑初审 → 总编终审；提交人不能审批自己的文章");
