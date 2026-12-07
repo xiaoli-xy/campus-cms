@@ -28,8 +28,8 @@
             + '      <input id="fName" type="text" maxlength="50" placeholder="如：校园新闻"></div>'
             + '    <div class="field"><label>上级栏目</label>'
             + '      <select id="fParent"><option value="">（顶级栏目）</option></select></div>'
-            + '    <div class="field"><label>排序号</label>'
-            + '      <input id="fSort" type="number" min="0" placeholder="留空自动排到最后"></div>'
+            + '    <div class="field"><label>显示顺序</label>'
+            + '      <input id="fSort" type="number" min="0" placeholder="数字越小越靠前，留空排到最后"></div>'
             + '    <div class="field"><label>状态</label>'
             + '      <select id="fStatus"><option value="1">启用</option><option value="0">停用</option></select></div>'
             + '    <div class="field full"><label>栏目简介</label>'
@@ -109,11 +109,6 @@
             var canDel = App.hasPerm('category:delete');
 
             var actions = '';
-            if (canEdit) {
-                // 上移 / 下移：用户不用理解排序号，点箭头就能调顺序
-                actions += '<button class="btn btn-sm" data-act="up" data-id="' + c.categoryId + '" title="上移">↑</button> ';
-                actions += '<button class="btn btn-sm" data-act="down" data-id="' + c.categoryId + '" title="下移">↓</button> ';
-            }
             if (canAdd) {
                 actions += '<button class="btn btn-sm" data-act="child" data-id="' + c.categoryId + '">加子栏目</button> ';
             }
@@ -134,24 +129,22 @@
                 + '<td><span style="display:inline-block;width:' + indent + 'px"></span>'
                 + (item.depth > 0 ? '<span class="cell-muted">└ </span>' : '')
                 + '<span class="cell-title">' + App.escape(c.categoryName) + '</span></td>'
-                + '<td><code class="cell-muted">' + App.escape(c.catPath) + '</code></td>'
                 + '<td>' + (c.articleCount || 0) + '</td>'
-                + '<td>' + c.sortNo + '</td>'
                 + '<td>' + (c.status === 1
                     ? '<span class="badge-status badge-published">启用</span>'
                     : '<span class="badge-status badge-offline">停用</span>') + '</td>'
                 // 简介可能很长：限制宽度并省略，否则会把右侧「操作」列挤出可视区
-                + '<td class="cell-muted" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"'
+                + '<td class="cell-muted" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"'
                 + ' title="' + App.escape(c.description || '') + '">'
                 + App.escape(c.description || '-') + '</td>'
-                + '<td style="white-space:nowrap;min-width:210px">' + actions + '</td>'
+                + '<td style="white-space:nowrap;min-width:200px">' + actions + '</td>'
                 + '</tr>';
         }).join('');
 
         $('#treeBox').html(
             '<div class="table-wrap"><table class="data-table">'
-            + '<thead><tr><th>栏目名称</th><th>物化路径</th><th>文章数</th><th>排序</th><th>状态</th>'
-            + '<th style="width:200px">简介</th><th style="width:210px">操作</th></tr></thead>'
+            + '<thead><tr><th>栏目名称</th><th style="width:70px">文章数</th><th style="width:80px">状态</th>'
+            + '<th style="width:260px">简介</th><th style="width:200px">操作</th></tr></thead>'
             + '<tbody>' + html + '</tbody></table></div>'
         );
 
@@ -173,12 +166,6 @@
     }
 
     function handleAction(act, id) {
-        if (act === 'up' || act === 'down') {
-            App.put('/categories/' + id + '/move?direction=' + act).then(function () {
-                loadTree();
-            }).catch(App.err);
-            return;
-        }
         if (act === 'child') {
             resetForm();
             $('#fParent').val(String(id));

@@ -30,13 +30,4 @@ public interface CategoryService {
 
     /** 启用 / 停用切换 */
     void toggleStatus(Long categoryId);
-
-    /**
-     * 同级上移 / 下移。
-     *
-     * <p>只在同一个父栏目下的兄弟之间交换顺序，不会跨层级移动。
-     *
-     * @param direction {@code up} 或 {@code down}
-     */
-    void move(Long categoryId, String direction);
 }

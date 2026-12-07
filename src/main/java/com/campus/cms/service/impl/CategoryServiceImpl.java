@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -274,72 +273,6 @@ public class CategoryServiceImpl implements CategoryService {
         patch.setCategoryId(categoryId);
         patch.setStatus(current.getStatus() != null && current.getStatus() == 1 ? 0 : 1);
         categoryMapper.updateById(patch);
-    }
-
-    /**
-     * 同级上移 / 下移。
-     *
-     * <p>实现要点：
-     * <ol>
-     *   <li>只取同父级（parent_id 相同，顶级则都为 NULL）的兄弟，
-     *       按 sort_no、category_id 排好序，找到自己的位置</li>
-     *   <li>与相邻的那一条交换位置；越界说明已经在头 / 尾，直接提示</li>
-     *   <li>交换后按 10 的间隔整体重排，
-     *       这样即使原来存在 sort_no 相同的记录，顺序也能稳定下来</li>
-     * </ol>
-     */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void move(Long categoryId, String direction) {
-        if (categoryId == null) {
-            throw new BusinessException("栏目ID不能为空");
-        }
-        CmsCategory current = categoryMapper.selectById(categoryId);
-        if (current == null) {
-            throw new BusinessException("栏目不存在");
-        }
-
-        boolean up = !"down".equalsIgnoreCase(direction);
-
-        LambdaQueryWrapper<CmsCategory> wrapper = new LambdaQueryWrapper<>();
-        if (current.getParentId() == null) {
-            wrapper.isNull(CmsCategory::getParentId);
-        } else {
-            wrapper.eq(CmsCategory::getParentId, current.getParentId());
-        }
-        wrapper.orderByAsc(CmsCategory::getSortNo).orderByAsc(CmsCategory::getCategoryId);
-        List<CmsCategory> siblings = categoryMapper.selectList(wrapper);
-
-        int index = -1;
-        for (int i = 0; i < siblings.size(); i++) {
-            if (categoryId.equals(siblings.get(i).getCategoryId())) {
-                index = i;
-                break;
-            }
-        }
-        if (index < 0) {
-            throw new BusinessException("栏目不存在");
-        }
-
-        int target = up ? index - 1 : index + 1;
-        if (target < 0) {
-            throw new BusinessException("已经在最前面了");
-        }
-        if (target >= siblings.size()) {
-            throw new BusinessException("已经在最后面了");
-        }
-
-        Collections.swap(siblings, index, target);
-        for (int i = 0; i < siblings.size(); i++) {
-            int newSort = (i + 1) * 10;
-            CmsCategory item = siblings.get(i);
-            if (item.getSortNo() == null || item.getSortNo() != newSort) {
-                CmsCategory patch = new CmsCategory();
-                patch.setCategoryId(item.getCategoryId());
-                patch.setSortNo(newSort);
-                categoryMapper.updateById(patch);
-            }
-        }
     }
 
     /**

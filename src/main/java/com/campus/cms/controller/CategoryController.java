@@ -86,18 +86,4 @@ public class CategoryController {
         categoryService.toggleStatus(categoryId);
         return Result.ok("状态已切换", null);
     }
-
-    /**
-     * 同级上移 / 下移。
-     *
-     * <p>给页面上的 ↑ ↓ 按钮用，避免让用户直接填写排序号。
-     */
-    @PutMapping("/{categoryId}/move")
-    @RequirePermission("category:edit")
-    @OperationLog("调整栏目顺序")
-    public Result<Void> move(@PathVariable Long categoryId,
-                             @RequestParam(defaultValue = "up") String direction) {
-        categoryService.move(categoryId, direction);
-        return Result.ok("顺序已调整", null);
-    }
 }
