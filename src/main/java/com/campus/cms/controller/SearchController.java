@@ -38,7 +38,7 @@ public class SearchController {
         QueryWrapper<CmsArticle> qw = new QueryWrapper<>();
         qw.select("title")
                 .like("title", kw)
-                .eq("status", 1)
+                .eq("status", 3)
                 .orderByDesc("is_top")
                 .orderByDesc("article_id");
 

@@ -226,6 +226,20 @@ public class CmsAttachmentServiceImpl implements CmsAttachmentService {
         return valid != null && valid > 0;
     }
 
+    @Override
+    public List<CmsAttachment> topDownloads(Integer limit) {
+        // 参数防呆：非法值给默认 5，上限 20，避免前端传个大数把整表刷出来
+        int size = (limit == null || limit <= 0) ? 5 : Math.min(limit, 20);
+        LambdaQueryWrapper<CmsAttachment> wrapper = new LambdaQueryWrapper<>();
+        wrapper.gt(CmsAttachment::getDownloadCount, 0)
+                .eq(CmsAttachment::getStatus, 1)
+                .orderByDesc(CmsAttachment::getDownloadCount)
+                // 次数相同时按主键升序，保证刷新页面顺序稳定
+                .orderByAsc(CmsAttachment::getAttachmentId)
+                .last("LIMIT " + size);
+        return attachmentMapper.selectList(wrapper);
+    }
+
     private CmsAttachment requireAttachment(Long attachmentId) {
         if (attachmentId == null) {
             throw new BusinessException("附件ID不能为空");

@@ -71,4 +71,11 @@ public interface CmsAttachmentService {
      * 校验是否可以直接下载（非密级 / 已在有效期内的授权）。
      */
     boolean checkDownloadPermission(Long attachmentId, Long userId);
+
+    /**
+     * 附件下载排行：按 download_count 倒序取前 N 条（仅统计正常状态且有下载记录的附件）。
+     *
+     * @param limit 条数，非法值回落到 5，最大 20
+     */
+    List<CmsAttachment> topDownloads(Integer limit);
 }
