@@ -407,12 +407,18 @@
 
         return {
             get: function () {
-                var v = $box.data('tsValue');
-                return (v === '' || v === undefined) ? null : v;
+                // 直接读闭包里的 value：早期版本读 $box.data()，
+                // 用户点选后 data 没同步，导致「界面显示已选、保存却说没选」
+                return (value === '' || value === null || value === undefined) ? null : Number(value);
             },
             set: function (id) {
-                $box.data('tsValue', id === null || id === '' ? null : Number(id));
-                $label.text(id ? (nameMap[String(id)] || '') : (cfg.emptyLabel || '请选择'));
+                value = (id === null || id === undefined || id === '') ? '' : String(id);
+                $box.data('tsValue', value === '' ? null : Number(value));
+                $label.text(value ? (nameMap[value] || '') : (cfg.emptyLabel || '请选择'));
+                $panel.find('.ts-row').removeClass('selected');
+                if (value !== '') {
+                    $panel.find('.ts-row[data-id="' + value + '"]').addClass('selected');
+                }
             }
         };
     };
