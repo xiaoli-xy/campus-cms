@@ -47,7 +47,7 @@ public class TagController {
     }
 
     @PostMapping
-    @RequirePermission("tag:manage")
+    @RequirePermission({"tag:manage", "article:add"})
     @OperationLog("新增标签")
     public Result<Long> create(@RequestBody CmsTag tag) {
         return Result.ok("已添加", tagService.create(tag));

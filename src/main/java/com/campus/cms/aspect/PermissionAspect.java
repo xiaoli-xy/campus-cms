@@ -49,7 +49,7 @@ public class PermissionAspect {
 
     @Around("@annotation(requirePermission)")
     public Object check(ProceedingJoinPoint pjp, RequirePermission requirePermission) throws Throwable {
-        String need = requirePermission.value();
+        String[] needs = requirePermission.value();
 
         SysUser user = UserContext.get();
         if (user == null) {
@@ -60,9 +60,19 @@ public class PermissionAspect {
         }
 
         List<String> perms = userMapper.selectPermCodesByUserId(user.getUserId());
-        if (perms == null || !perms.contains(need)) {
-            log.warn("权限校验失败：user={}, need={}, owned={}", user.getUsername(), need, perms);
-            throw new PermissionDeniedException("权限不足，需要「" + need + "」权限");
+
+        // 注解支持写多个权限码：拥有其中任意一个即可通过
+        boolean allowed = false;
+        for (String need : needs) {
+            if (perms != null && perms.contains(need)) {
+                allowed = true;
+                break;
+            }
+        }
+        if (!allowed) {
+            log.warn("权限校验失败：user={}, need={}, owned={}",
+                    user.getUsername(), String.join("/", needs), perms);
+            throw new PermissionDeniedException("权限不足，需要「" + String.join(" 或 ", needs) + "」权限");
         }
 
         return pjp.proceed();

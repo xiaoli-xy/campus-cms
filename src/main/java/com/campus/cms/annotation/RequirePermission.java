@@ -21,8 +21,13 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RequirePermission {
 
-    /** 需要的权限编码，对应 sys_permission.perm_code */
-    String value();
+    /**
+     * 需要的权限编码，对应 sys_permission.perm_code。
+     *
+     * <p>支持写多个（满足任意一个即通过），例如
+     * {@code @RequirePermission({"tag:manage", "article:add"})}。
+     */
+    String[] value();
 
     /** 是否必须登录（默认 true） */
     boolean requireLogin() default true;

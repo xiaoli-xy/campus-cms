@@ -34,9 +34,7 @@
             + '  <div class="form-row">'
             + '    <div class="field" style="flex:1 1 60%"><label>标题 *</label>'
             + '      <input id="fTitle" type="text" maxlength="200" placeholder="请输入文章标题"></div>'
-            + '    <div class="field"><label>所属栏目 *</label><div id="catPicker"></div></div>'
-            + '    <div class="field"><label>置顶</label>'
-            + '      <select id="fTop"><option value="0">不置顶</option><option value="1">置顶</option></select></div>'
+            + '    <div class="field" style="flex:0 0 250px"><label>所属栏目 *</label><div id="catPicker"></div></div>'
             + '  </div>'
             + '  <div class="form-row">'
             + '    <div class="field full"><label>摘要</label>'
@@ -89,7 +87,11 @@
         }).join('');
 
         // 「+ 其他」：列表里没有合适的标签时，直接新建一个
-        var addBtn = App.hasPerm('tag:manage')
+        // 能写文章的人就能顺手建标签（后端 /api/tags 已放行 article:add）
+        var canWrite = App.hasPerm('tag:manage')
+            || App.hasPerm('article:add')
+            || App.hasPerm('article:edit');
+        var addBtn = canWrite
             ? '<span class="cloud-item cloud-add" id="tagAdd">+ 其他</span>'
             : '';
 
@@ -152,11 +154,8 @@
             pendingCategoryId = a.categoryId;
             if (catPicker) {
                 catPicker.set(a.categoryId);
-            } else {
-                // 树还没加载完：先记下来，loadCategories 里再回填
-                pendingCategoryId = a.categoryId;
             }
-            $('#fTop').val(String(a.isTop === 1 ? 1 : 0));
+            // 置顶属于编辑决策，作者无权设置，这里不再回填
             $('#fSummary').val(a.summary || '');
             $('#fContent').val(a.content || '');
             $('#statusHint').html('当前状态：' + App.statusBadge(a.status)
@@ -186,7 +185,7 @@
             categoryId: Number(categoryId),
             summary: $.trim($('#fSummary').val()),
             content: content,
-            isTop: Number($('#fTop').val()),
+            // 置顶不在作者的表单里，提交时不带该字段（后端更新会忽略 null）
             tagIds: selectedTagIds()
         };
 
