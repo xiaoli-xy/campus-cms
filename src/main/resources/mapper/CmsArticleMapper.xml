@@ -41,6 +41,13 @@
             <if test="categoryId != null">
                 AND a.category_id = #{categoryId}
             </if>
+            <!-- 按栏目子树过滤：用物化路径前缀，一条 SQL 就能覆盖所有子孙栏目 -->
+            <if test="categoryPath != null">
+                AND a.category_id IN (
+                    SELECT sc.category_id FROM cms_category sc
+                    WHERE sc.deleted = 0 AND sc.cat_path LIKE CONCAT(#{categoryPath}, '%')
+                )
+            </if>
             <if test="status != null">
                 AND a.status = #{status}
             </if>

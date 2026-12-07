@@ -42,9 +42,13 @@ public interface CmsArticleMapper extends BaseMapper<CmsArticle> {
      * 分页查询文章列表（关联栏目名与作者名）。
      *
      * <p>关联信息用 LEFT JOIN 一次取回，避免「先查文章列表、再逐条查栏目名」的 N+1。
+     *
+     * @param categoryPath 栏目物化路径前缀（如 {@code /1/}），传了就按「整棵子树」过滤，
+     *                     这样点父栏目的文章数也能查到子栏目里的文章
      */
     List<CmsArticle> selectArticleList(@Param("keyword") String keyword,
                                        @Param("categoryId") Long categoryId,
+                                       @Param("categoryPath") String categoryPath,
                                        @Param("status") Integer status,
                                        @Param("authorId") Long authorId,
                                        @Param("sortField") String sortField,
@@ -57,6 +61,7 @@ public interface CmsArticleMapper extends BaseMapper<CmsArticle> {
      */
     long countArticleList(@Param("keyword") String keyword,
                           @Param("categoryId") Long categoryId,
+                          @Param("categoryPath") String categoryPath,
                           @Param("status") Integer status,
                           @Param("authorId") Long authorId);
 

@@ -9,6 +9,11 @@
     var state = {page: 1, size: 10, keyword: '', categoryId: '', status: '', sortField: '', asc: false};
     var selected = {};
 
+    // 从栏目管理页跳过来时会带上 categoryId 与 includeChildren，进来就按栏目筛好
+    var urlParams = new URLSearchParams(window.location.search);
+    var initCategoryId = urlParams.get('categoryId');
+    var initIncludeChildren = urlParams.get('includeChildren') === 'true';
+
     App.init().then(function () {
         App.bindShell();
         var $main = App.main();
@@ -25,6 +30,8 @@
             + '    <div class="field"><label>关键词</label>'
             + '      <input id="fKeyword" type="text" placeholder="标题或摘要"></div>'
             + '    <div class="field"><label>栏目</label><select id="fCategory"><option value="">全部</option></select></div>'
+            + '    <div class="field"><label>范围</label>'
+            + '      <label class="check-inline"><input type="checkbox" id="fIncludeChildren"> 含子栏目</label></div>'
             + '    <div class="field"><label>状态</label>'
             + '      <select id="fStatus"><option value="">全部</option>'
             + '        <option value="0">草稿</option><option value="1">待审核</option>'
@@ -69,15 +76,15 @@
         );
 
         bindEvents();
+        // 列表放在栏目下拉加载完成后拉取，避免带着空筛选先查一次
         loadCategories();
-        loadList();
     }).catch(function () { });
 
     function bindEvents() {
         $('#btnSearch').on('click', function () { state.page = 1; collectFilters(); loadList(); });
         $('#btnReset').on('click', function () {
             $('#fKeyword').val(''); $('#fCategory').val(''); $('#fStatus').val('');
-            $('#fSort').val(''); $('#fAsc').val('false');
+            $('#fSort').val(''); $('#fAsc').val('false'); $('#fIncludeChildren').prop('checked', false);
             state.page = 1; collectFilters(); loadList();
         });
         $('#fKeyword').on('keydown', function (e) {
@@ -98,6 +105,7 @@
         state.status = $('#fStatus').val();
         state.sortField = $('#fSort').val();
         state.asc = $('#fAsc').val() === 'true';
+        state.includeChildren = $('#fIncludeChildren').prop('checked');
     }
 
     function loadCategories() {
@@ -111,6 +119,15 @@
                 });
             })(list, 0);
             $('#fCategory').html(options);
+            if (initCategoryId) {
+                $('#fCategory').val(String(initCategoryId));
+                $('#fIncludeChildren').prop('checked', initIncludeChildren);
+                state.categoryId = String(initCategoryId);
+                state.includeChildren = initIncludeChildren;
+            }
+            loadList();
+        }).catch(function (e) {
+            $('#listBox').html('<div class="empty">' + App.escape(e.message || '栏目加载失败') + '</div>');
         });
     }
 
@@ -118,6 +135,7 @@
         var params = {page: state.page, size: state.size};
         if (state.keyword) { params.keyword = state.keyword; }
         if (state.categoryId) { params.categoryId = state.categoryId; }
+        if (state.includeChildren) { params.includeChildren = true; }
         if (state.status !== '') { params.status = state.status; }
         if (state.sortField) { params.sortField = state.sortField; params.asc = state.asc; }
 

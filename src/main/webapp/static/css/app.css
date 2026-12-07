@@ -907,3 +907,31 @@ a {
     color: var(--brand);
     font-size: 14px;
 }
+/* ---------------- 栏目页：文章数链接 / 复选框 ---------------- */
+.count-link {
+    color: var(--brand);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--brand);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.count-link:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+.check-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.check-inline input[type="checkbox"] {
+    margin: 0;
+    cursor: pointer;
+}

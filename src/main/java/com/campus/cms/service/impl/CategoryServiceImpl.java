@@ -85,6 +85,30 @@ public class CategoryServiceImpl implements CategoryService {
         }
         all.forEach(c -> c.setArticleCount(countMap.getOrDefault(c.getCategoryId(), 0L)));
 
+        // 文章数向上累加：父栏目的数量应包含所有子孙栏目的文章，
+        // 否则「校园新闻」这种只用来分类的父栏目会一直显示 0，看上去像数据算错了
+        Map<Long, CmsCategory> byId = new HashMap<>();
+        for (CmsCategory c : all) {
+            byId.put(c.getCategoryId(), c);
+        }
+        for (CmsCategory c : all) {
+            long own = countMap.getOrDefault(c.getCategoryId(), 0L);
+            if (own == 0) {
+                continue;
+            }
+            Long pid = c.getParentId();
+            int guard = 0;
+            while (pid != null && guard++ < 100) {
+                CmsCategory parent = byId.get(pid);
+                if (parent == null) {
+                    break;
+                }
+                parent.setArticleCount(
+                        (parent.getArticleCount() == null ? 0L : parent.getArticleCount()) + own);
+                pid = parent.getParentId();
+            }
+        }
+
         // 按父ID分组；parentId 为 null 的是顶级
         Map<Long, List<CmsCategory>> byParent = all.stream()
                 .filter(c -> c.getParentId() != null)

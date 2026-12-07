@@ -96,7 +96,7 @@ public class PageController {
         shell(model, session, "index", "数据总览", "内容、审核、评论、附件的整体运行情况");
         model.addAttribute("overview", statService.overview());
         model.addAttribute("latest", articleService
-                .page(1, 5, null, null, null, null, false).getRecords());
+                .page(1, 5, null, null, null, null, false, false).getRecords());
         if (hasPerm(session, "article:audit")) {
             model.addAttribute("myTasks", auditService.myTasks(currentUserId(session)));
         }

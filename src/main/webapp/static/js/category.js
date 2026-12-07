@@ -130,7 +130,12 @@
                 + '<td><span style="display:inline-block;width:' + indent + 'px"></span>'
                 + (item.depth > 0 ? '<span class="cell-muted">└ </span>' : '')
                 + '<span class="cell-title">' + App.escape(c.categoryName) + '</span></td>'
-                + '<td>' + (c.articleCount || 0) + '</td>'
+                // 文章数做成链接：点一下直接跳到文章管理，按该栏目（含子栏目）筛好
+                + '<td>' + ((c.articleCount || 0) > 0
+                    ? '<a class="count-link" href="' + App.CTX + '/article?categoryId=' + c.categoryId
+                      + '&includeChildren=true" title="查看该栏目（含子栏目）下的文章">'
+                      + c.articleCount + '</a>'
+                    : '<span class="cell-muted">0</span>') + '</td>'
                 + '<td>' + (c.status === 1
                     ? '<span class="badge-status badge-published">启用</span>'
                     : '<span class="badge-status badge-offline">停用</span>') + '</td>'
@@ -144,7 +149,7 @@
 
         $('#treeBox').html(
             '<div class="table-wrap"><table class="data-table">'
-            + '<thead><tr><th>栏目名称</th><th style="width:70px">文章数</th><th style="width:80px">状态</th>'
+            + '<thead><tr><th>栏目名称</th><th style="width:80px">文章数</th><th style="width:80px">状态</th>'
             + '<th style="width:260px">简介</th><th style="width:200px">操作</th></tr></thead>'
             + '<tbody>' + html + '</tbody></table></div>'
         );

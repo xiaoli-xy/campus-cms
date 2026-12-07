@@ -15,13 +15,16 @@ public interface ArticleService {
      * 多条件分页查询。
      *
      * @param keyword    标题/摘要模糊匹配
-     * @param categoryId 栏目过滤（含子栏目由前端展开后传参）
+     * @param categoryId 栏目过滤
      * @param status     状态过滤
      * @param sortField  排序字段白名单：viewCount / publishTime / title
+     * @param includeChildren 为 true 时按栏目「整棵子树」过滤，
+     *                        例如点「校园新闻」能看到子栏目里的文章
      */
     PageResult<CmsArticle> page(int page, int size, String keyword,
                                 Long categoryId, Integer status,
-                                String sortField, boolean asc);
+                                String sortField, boolean asc,
+                                boolean includeChildren);
 
     /**
      * 文章详情（含栏目名、作者名、标签）。

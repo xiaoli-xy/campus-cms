@@ -53,8 +53,9 @@ public class ArticleController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false) String sortField,
-            @RequestParam(defaultValue = "false") boolean asc) {
-        return Result.ok(articleService.page(page, size, keyword, categoryId, status, sortField, asc));
+            @RequestParam(defaultValue = "false") boolean asc,
+            @RequestParam(defaultValue = "false") boolean includeChildren) {
+        return Result.ok(articleService.page(page, size, keyword, categoryId, status, sortField, asc, includeChildren));
     }
 
     /**

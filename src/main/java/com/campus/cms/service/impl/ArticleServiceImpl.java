@@ -79,7 +79,8 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public PageResult<CmsArticle> page(int page, int size, String keyword,
                                        Long categoryId, Integer status,
-                                       String sortField, boolean asc) {
+                                       String sortField, boolean asc,
+                                       boolean includeChildren) {
         int safePage = Math.max(page, 1);
         int safeSize = Math.min(Math.max(size, 1), 100);
 
@@ -88,9 +89,21 @@ public class ArticleServiceImpl implements ArticleService {
         String safeSort = (sortField != null && SORTABLE.contains(sortField)) ? sortField : null;
         int offset = (safePage - 1) * safeSize;
 
+        // 需要「含子栏目」时，改成按物化路径前缀过滤，一条 SQL 覆盖整棵子树
+        String categoryPath = null;
+        Long filterCategoryId = categoryId;
+        if (includeChildren && categoryId != null) {
+            CmsCategory category = categoryMapper.selectById(categoryId);
+            if (category != null && category.getCatPath() != null) {
+                categoryPath = category.getCatPath();
+                filterCategoryId = null;
+            }
+        }
+
         List<CmsArticle> records = articleMapper.selectArticleList(
-                keyword, categoryId, status, null, safeSort, asc, offset, safeSize);
-        long total = articleMapper.countArticleList(keyword, categoryId, status, null);
+                keyword, filterCategoryId, categoryPath, status, null, safeSort, asc, offset, safeSize);
+        long total = articleMapper.countArticleList(
+                keyword, filterCategoryId, categoryPath, status, null);
 
         long pages = (total + safeSize - 1) / safeSize;
         return new PageResult<>(records, total, safePage, safeSize, pages);
