@@ -293,10 +293,10 @@
 
 
     /**
-     * 折叠树选择器：用于「上级栏目」「所属栏目」这类多级选择。
+     * 级联栏目选择器（Windows 资源管理器风格）。
      *
-     * 为什么不用 <select>：原生下拉无法折叠，层级只能靠缩进硬挤，
-     * 栏目一多就很难找。这里做成「点父节点展开、点子节点选中」。
+     * 鼠标移到某一级栏目上，右侧滑出下一级；点击任意一级即可选中，
+     * 选中后输入框显示完整路径，例如「校园新闻 / 计算机学院」。
      *
      * @param {jQuery} $box  容器
      * @param {Object} cfg   {tree, selectedId, placeholder, allowEmpty, emptyLabel,
@@ -305,123 +305,160 @@
     App.treeSelect = function ($box, cfg) {
         cfg = cfg || {};
         var tree = cfg.tree || [];
-        var value = cfg.selectedId === undefined || cfg.selectedId === null
+        var value = (cfg.selectedId === undefined || cfg.selectedId === null)
             ? '' : String(cfg.selectedId);
-        var nameMap = {};
-        var label = cfg.placeholder || '请选择';
+        var nameMap = {};      // id -> 名称
+        var pathMap = {};      // id -> ['校园新闻','计算机学院']
+        var nodeMap = {};      // id -> node
 
-        (function index(nodes) {
+        (function index(nodes, parents) {
             (nodes || []).forEach(function (n) {
-                nameMap[String(n.categoryId)] = n.categoryName;
-                index(n.children);
+                var id = String(n.categoryId);
+                nameMap[id] = n.categoryName;
+                nodeMap[id] = n;
+                pathMap[id] = parents.concat([n.categoryName]);
+                index(n.children, pathMap[id]);
             });
-        })(tree);
+        })(tree, []);
 
-        if (value && nameMap[value]) {
-            label = nameMap[value];
+        function labelOf(id) {
+            return id && pathMap[id] ? pathMap[id].join(' / ') : '';
         }
 
-        function nodeHtml(node, path) {
+        function disabled(node) {
             var id = String(node.categoryId);
-            var kids = node.children || [];
-            var disabled = (cfg.enabledOnly && node.status !== 1)
-                || (cfg.disabledIds && cfg.disabledIds.indexOf(id) >= 0);
-            var hasKids = kids.length > 0;
-            var open = path.split('/').length <= 2;   // 默认只展开前两级
-
-            var html = '<div class="ts-node">'
-                + '<div class="ts-row' + (id === value ? ' selected' : '')
-                + (disabled ? ' disabled' : '') + '" data-id="' + id + '">'
-                + (hasKids
-                    ? '<span class="ts-toggle" data-toggle="1">' + (open ? '▾' : '▸') + '</span>'
-                    : '<span class="ts-toggle ts-toggle-empty"></span>')
-                + '<span class="ts-name">' + App.escape(node.categoryName) + '</span>'
-                + '</div>';
-
-            if (hasKids) {
-                html += '<div class="ts-children"' + (open ? '' : ' hidden') + '>'
-                    + kids.map(function (k) { return nodeHtml(k, path + '/' + k.categoryId); }).join('')
-                    + '</div>';
+            if (cfg.enabledOnly && node.status !== 1) {
+                return true;
             }
-            return html + '</div>';
+            return !!(cfg.disabledIds && cfg.disabledIds.indexOf(id) >= 0);
         }
-
-        var body = '';
-        if (cfg.allowEmpty) {
-            body += '<div class="ts-row ts-empty' + (value === '' ? ' selected' : '') + '" data-id="">'
-                + App.escape(cfg.emptyLabel || '（顶级栏目）') + '</div>';
-        }
-        body += tree.map(function (n) { return nodeHtml(n, String(n.categoryId)); }).join('');
 
         $box.html(
-            '<div class="ts">'
-            + '  <button type="button" class="ts-trigger">'
-            + '    <span class="ts-label">' + App.escape(label) + '</span>'
-            + '    <span class="ts-caret">▾</span>'
+            '<div class="cs">'
+            + '  <button type="button" class="cs-trigger">'
+            + '    <span class="cs-label">' + App.escape(labelOf(value) || (cfg.placeholder || '请选择')) + '</span>'
+            + '    <span class="cs-caret">▾</span>'
             + '  </button>'
-            + '  <div class="ts-panel" hidden>' + body + '</div>'
+            + '  <div class="cs-panel" hidden></div>'
             + '</div>'
         );
 
-        var $panel = $box.find('.ts-panel');
-        var $label = $box.find('.ts-label');
+        var $panel = $box.find('.cs-panel');
+        var $label = $box.find('.cs-label');
 
-        $box.find('.ts-trigger').on('click', function (e) {
+        /** 渲染第 level 列；parentPath 用于拼完整路径 */
+        function renderColumn(level, nodes, parentChain) {
+            // 清掉 level 及其右侧的列
+            $panel.find('.cs-col').each(function () {
+                if (Number($(this).data('level')) >= level) {
+                    $(this).remove();
+                }
+            });
+
+            var html = '<ul class="cs-col" data-level="' + level + '">';
+
+            if (level === 0 && cfg.allowEmpty) {
+                html += '<li class="cs-item cs-empty' + (value === '' ? ' selected' : '') + '" data-id="">'
+                    + App.escape(cfg.emptyLabel || '（顶级栏目）') + '</li>';
+            }
+
+            (nodes || []).forEach(function (n) {
+                var id = String(n.categoryId);
+                var kids = n.children || [];
+                var off = disabled(n);
+                html += '<li class="cs-item'
+                    + (id === value ? ' selected' : '')
+                    + (off ? ' disabled' : '')
+                    + '" data-id="' + id + '" data-has-kids="' + (kids.length ? 1 : 0) + '">'
+                    + '<span class="cs-name">' + App.escape(n.categoryName) + '</span>'
+                    + (kids.length ? '<span class="cs-arrow">›</span>' : '')
+                    + '</li>';
+            });
+            html += '</ul>';
+
+            $panel.append(html);
+
+            var $col = $panel.find('.cs-col[data-level="' + level + '"]');
+
+            $col.find('.cs-item').on('mouseenter', function () {
+                var id = String($(this).data('id') || '');
+                $col.find('.cs-item').removeClass('active');
+                $(this).addClass('active');
+
+                if (!$(this).data('has-kids')) {
+                    // 没有下一级：把右侧的列收掉
+                    $panel.find('.cs-col').each(function () {
+                        if (Number($(this).data('level')) > level) {
+                            $(this).remove();
+                        }
+                    });
+                    return;
+                }
+                var node = nodeMap[id];
+                if (node) {
+                    renderColumn(level + 1, node.children || [], parentChain.concat([node.categoryName]));
+                }
+            });
+
+            $col.find('.cs-item').on('click', function () {
+                if ($(this).hasClass('disabled')) {
+                    return;
+                }
+                var id = String($(this).data('id') || '');
+                value = id;
+                $label.text(id ? labelOf(id) : (cfg.emptyLabel || '请选择'));
+                $panel.prop('hidden', true);
+                $box.data('tsValue', id === '' ? null : Number(id));
+                if (typeof cfg.onChange === 'function') {
+                    cfg.onChange(id ? Number(id) : null);
+                }
+            });
+        }
+
+        $box.find('.cs-trigger').on('click', function (e) {
             e.stopPropagation();
             var willOpen = $panel.prop('hidden');
-            $('.ts-panel').attr('hidden', true);
             $panel.prop('hidden', !willOpen);
-        });
-
-        $box.find('.ts-toggle[data-toggle]').on('click', function (e) {
-            e.stopPropagation();
-            var $children = $(this).closest('.ts-node').children('.ts-children');
-            var open = $children.prop('hidden');
-            $children.prop('hidden', !open);
-            $(this).text(open ? '▾' : '▸');
-        });
-
-        $panel.find('.ts-row').on('click', function (e) {
-            e.stopPropagation();
-            if ($(this).hasClass('disabled')) {
-                return;
-            }
-            var id = String($(this).data('id') || '');
-            value = id;
-            $panel.find('.ts-row').removeClass('selected');
-            $(this).addClass('selected');
-            $label.text(id ? (nameMap[id] || '') : (cfg.emptyLabel || '（顶级栏目）'));
-            $panel.prop('hidden', true);
-
-            if (typeof cfg.onChange === 'function') {
-                cfg.onChange(id ? Number(id) : null);
+            if (willOpen) {
+                renderColumn(0, tree, []);
+                // 打开时把已选项所在的层级也展开，方便看到当前位置
+                if (value && pathMap[value]) {
+                    var chain = pathMap[value];
+                    var nodes = tree;
+                    for (var i = 0; i < chain.length - 1 && nodes; i++) {
+                        var found = null;
+                        for (var j = 0; j < nodes.length; j++) {
+                            if (nodes[j].categoryName === chain[i]) {
+                                found = nodes[j];
+                                break;
+                            }
+                        }
+                        if (!found) { break; }
+                        renderColumn(i + 1, found.children || [], chain.slice(0, i + 1));
+                        nodes = found.children;
+                    }
+                    $panel.find('.cs-item[data-id="' + value + '"]').addClass('active');
+                }
             }
         });
 
         // 点击外部关闭
-        $(document).on('click.ts-' + ($box.attr('id') || 'x'), function () {
+        $(document).on('click.cs-' + ($box.attr('id') || 'x'), function () {
             $panel.prop('hidden', true);
         });
 
-        $box.data('tsValue', value === '' ? null : Number(value));
-
         return {
             get: function () {
-                // 直接读闭包里的 value：早期版本读 $box.data()，
-                // 用户点选后 data 没同步，导致「界面显示已选、保存却说没选」
                 return (value === '' || value === null || value === undefined) ? null : Number(value);
             },
             set: function (id) {
                 value = (id === null || id === undefined || id === '') ? '' : String(id);
                 $box.data('tsValue', value === '' ? null : Number(value));
-                $label.text(value ? (nameMap[value] || '') : (cfg.emptyLabel || '请选择'));
-                $panel.find('.ts-row').removeClass('selected');
-                if (value !== '') {
-                    $panel.find('.ts-row[data-id="' + value + '"]').addClass('selected');
-                }
+                $label.text(value ? labelOf(value) : (cfg.emptyLabel || '请选择'));
             }
         };
     };
+
     App.init = function () {
         return App.loadUser();
     };

@@ -75,7 +75,7 @@
                     + '<td>' + node + '</td>'
                     + '<td class="cell-muted">' + App.fmtTime(t.createTime) + '</td>'
                     + '<td style="white-space:nowrap">'
-                    + '<button class="btn btn-sm" data-act="view" data-id="' + t.articleId + '">看内容</button> '
+                    + '<button class="btn btn-sm" data-act="view" data-id="' + t.articleId + '" data-task="' + t.taskId + '">看内容</button> '
                     + '<button class="btn btn-primary btn-sm" data-act="pass" data-id="' + t.taskId + '">通过</button> '
                     + '<button class="btn btn-danger btn-sm" data-act="reject" data-id="' + t.taskId + '">驳回</button>'
                     + '</td>'
@@ -91,7 +91,7 @@
             $('#contentBox').find('button[data-act]').on('click', function () {
                 var act = $(this).data('act');
                 var id = $(this).data('id');
-                if (act === 'view') { viewArticle(id); }
+                if (act === 'view') { viewArticle(id, $(this).data('task')); }
                 if (act === 'pass') { approve(id); }
                 if (act === 'reject') { reject(id); }
             });
@@ -100,19 +100,90 @@
         });
     }
 
-    function viewArticle(articleId) {
-        App.get('/articles/' + articleId).then(function (a) {
-            Swal.fire({
-                title: a.title,
-                html: '<div style="text-align:left;font-size:13px">'
-                    + '<div style="color:#8c857a;margin-bottom:8px">'
-                    + App.escape(a.categoryName || '-') + ' · ' + App.escape(a.authorName || '-') + '</div>'
-                    + '<div style="border:1px solid #ebe6db;border-radius:2px;padding:12px;max-height:320px;overflow:auto">'
-                    + (a.content || '（无正文）') + '</div></div>',
-                width: 680,
-                confirmButtonText: '关闭'
+    /** 正在查看的任务（用于弹窗里直接通过 / 驳回） */
+    var viewing = {articleId: null, taskId: null};
+
+    function ensureAuditModal() {
+        if ($('#auditModal').length) {
+            return;
+        }
+        $('body').append(
+            '<div class="modal-mask" id="auditMask"></div>'
+            + '<div class="modal modal-wide" id="auditModal">'
+            + '  <div class="modal-head"><h3 id="auditTitle">文章内容</h3>'
+            + '    <button type="button" class="modal-close" id="auditClose">×</button></div>'
+            + '  <div class="modal-body" id="auditBody"></div>'
+            + '  <div class="modal-foot" id="auditFoot"></div>'
+            + '</div>'
+        );
+        $('#auditClose, #auditMask').on('click', function () {
+            $('#auditModal, #auditMask').removeClass('show');
+        });
+    }
+
+    /**
+     * 打开文章完整内容：标题、状态、栏目、作者、摘要、正文、标签。
+     * 取数走 /articles/{id}/edit（不累加浏览量），底部可直接通过 / 驳回。
+     */
+    function viewArticle(articleId, taskId) {
+        viewing.articleId = articleId;
+        viewing.taskId = taskId;
+
+        ensureAuditModal();
+        $('#auditTitle').text('文章内容');
+        $('#auditBody').html('<div class="loading">加载中…</div>');
+        $('#auditFoot').html('<button class="btn" id="auditCancel">关闭</button>');
+        $('#auditCancel').on('click', function () {
+            $('#auditModal, #auditMask').removeClass('show');
+        });
+        $('#auditModal, #auditMask').addClass('show');
+
+        $.when(
+            App.get('/articles/' + articleId + '/edit'),
+            App.get('/tags')
+        ).then(function (a, tags) {
+            var tagMap = {};
+            (tags || []).forEach(function (t) { tagMap[t.tagId] = t.tagName; });
+            var chips = (a.tagIds || []).map(function (id) {
+                return tagMap[id] ? '<span class="tag-chip">' + App.escape(tagMap[id]) + '</span>' : '';
+            }).join('');
+
+            $('#auditTitle').text(a.title);
+            $('#auditBody').html(
+                '<div class="detail-meta" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">'
+                + App.statusBadge(a.status)
+                + '<span class="cell-muted">' + App.escape(a.categoryName || '未分类') + '</span>'
+                + '<span class="cell-muted">· 作者 ' + App.escape(a.authorName || '-') + '</span>'
+                + '<span class="cell-muted">· 提交 ' + App.fmtTime(a.createTime) + '</span>'
+                + '</div>'
+                + (a.summary ? '<div class="detail-summary">' + App.escape(a.summary) + '</div>' : '')
+                + '<article class="article-full" style="max-width:none;font-size:14px">'
+                + (a.content && $.trim(a.content).length ? a.content : '<p class="cell-muted">（本篇暂无正文）</p>')
+                + '</article>'
+                + (chips ? '<div class="article-tags">标签：' + chips + '</div>' : '')
+            );
+
+            $('#auditFoot').html(
+                '<button class="btn" id="auditCancel2">关闭</button>'
+                + (taskId
+                    ? '<button class="btn btn-danger" id="auditReject">驳回</button>'
+                      + '<button class="btn btn-primary" id="auditPass">通过</button>'
+                    : '')
+            );
+            $('#auditCancel2').on('click', function () {
+                $('#auditModal, #auditMask').removeClass('show');
             });
-        }).catch(App.err);
+            $('#auditPass').on('click', function () {
+                $('#auditModal, #auditMask').removeClass('show');
+                approve(taskId);
+            });
+            $('#auditReject').on('click', function () {
+                $('#auditModal, #auditMask').removeClass('show');
+                reject(taskId);
+            });
+        }).catch(function (e) {
+            $('#auditBody').html('<div class="empty">' + App.escape((e && e.message) || '加载失败') + '</div>');
+        });
     }
 
     function approve(taskId) {
