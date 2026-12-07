@@ -28,8 +28,9 @@
             + '      <input id="fName" type="text" maxlength="50" placeholder="如：校园新闻"></div>'
             + '    <div class="field"><label>上级栏目</label>'
             + '      <select id="fParent"><option value="">（顶级栏目）</option></select></div>'
-            + '    <div class="field"><label>显示顺序</label>'
-            + '      <input id="fSort" type="number" min="0" placeholder="数字越小越靠前，留空排到最后"></div>'
+            // 新增时不显示：默认排到同级最后。只有编辑已有栏目时才露出，用来调整位置
+            + '    <div class="field" id="sortField" style="display:none"><label>显示顺序</label>'
+            + '      <input id="fSort" type="number" min="0" placeholder="数字越小越靠前"></div>'
             + '    <div class="field"><label>状态</label>'
             + '      <select id="fStatus"><option value="1">启用</option><option value="0">停用</option></select></div>'
             + '    <div class="field full"><label>栏目简介</label>'
@@ -180,6 +181,7 @@
             $('#fName').val(found.categoryName);
             $('#fParent').val(found.parentId === null ? '' : String(found.parentId));
             $('#fSort').val(found.sortNo);
+            $('#sortField').show();
             $('#fStatus').val(String(found.status));
             $('#fDesc').val(found.description || '');
             window.scrollTo({top: 0, behavior: 'smooth'});
@@ -248,6 +250,8 @@
         $('#fName').val('');
         $('#fParent').val('');
         $('#fSort').val('');
+        // 新增时不需要填顺序：后端自动排到同级最后
+        $('#sortField').hide();
         $('#fStatus').val('1');
         $('#fDesc').val('');
     }
