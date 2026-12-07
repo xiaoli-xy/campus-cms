@@ -9,6 +9,7 @@
     var state = {page: 1, size: 10, keyword: '', categoryId: '', status: '', sortField: '', asc: false};
     var selected = {};
     var catFilter = null;
+    var offlinePending = {};   // articleId -> 已有待审批的下线申请
 
     // 从栏目管理页跳过来时会带上 categoryId 与 includeChildren，进来就按栏目筛好
     var urlParams = new URLSearchParams(window.location.search);
@@ -144,7 +145,17 @@
         if (state.sortField) { params.sortField = state.sortField; params.asc = state.asc; }
 
         $('#listBox').html('<div class="loading">加载中…</div>');
-        App.get('/articles', params).then(function (d) {
+
+        // 顺手把「待审批的下线申请」也取回来，用于把按钮显示成「已申请下线」
+        var pendingReq = App.hasPerm('article:offline')
+            ? App.get('/audit/offline-applies', {page: 1, size: 100, status: 0})
+            : $.Deferred().resolve({records: []}).promise();
+
+        $.when(App.get('/articles', params), pendingReq).then(function (d, pending) {
+            offlinePending = {};
+            ((pending && pending.records) || []).forEach(function (o) {
+                offlinePending[o.articleId] = true;
+            });
             selected = {};
             renderList(d);
             renderPager(d);
@@ -171,7 +182,13 @@
                 actions += '<button class="btn btn-sm" data-act="edit" data-id="' + a.articleId + '">编辑</button> ';
             }
             if (App.hasPerm('article:offline') && a.status === 3) {
-                actions += '<button class="btn btn-sm" data-act="offline" data-id="' + a.articleId + '">申请下线</button> ';
+                if (offlinePending[a.articleId]) {
+                    // 已经提交过申请：按钮置灰，避免看起来"点了没反应"
+                    actions += '<button class="btn btn-sm" disabled title="已提交下线申请，等待审批">'
+                        + '已申请下线</button> ';
+                } else {
+                    actions += '<button class="btn btn-sm" data-act="offline" data-id="' + a.articleId + '">申请下线</button> ';
+                }
             }
             if (App.hasPerm('article:delete')) {
                 actions += '<button class="btn btn-danger btn-sm" data-act="del" data-id="' + a.articleId + '">删除</button>';
@@ -294,6 +311,7 @@
                 return;
             }
             App.post('/articles/' + id + '/offline-apply', {reason: reason}).then(function () {
+                offlinePending[id] = true;
                 App.ok('申请已提交，等待审批');
                 loadList();
             }).catch(App.err);

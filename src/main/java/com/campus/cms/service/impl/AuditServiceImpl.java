@@ -71,6 +71,16 @@ public class AuditServiceImpl implements AuditService {
 
     @Override
     public void createFirstTask(Long articleId, String authorName) {
+        // 幂等保护：同一篇文章已有待办的初审任务就不再重复创建，
+        // 避免重复点击「提交审核」生成两条待办、被两个人各批一次
+        long exists = taskMapper.selectCount(new LambdaQueryWrapper<CmsAuditTask>()
+                .eq(CmsAuditTask::getArticleId, articleId)
+                .eq(CmsAuditTask::getStatus, TASK_PENDING));
+        if (exists > 0) {
+            log.debug("文章 {} 已有待办任务，跳过创建", articleId);
+            return;
+        }
+
         CmsAuditTask task = new CmsAuditTask();
         task.setArticleId(articleId);
         task.setNodeCode(NODE_EDITOR);
@@ -365,6 +375,11 @@ public class AuditServiceImpl implements AuditService {
      */
     private void checkTaskRole(CmsAuditTask task, Long userId) {
         List<String> roles = userMapper.selectRoleCodesByUserId(userId);
+        // 超级管理员可以处理任意节点的待办：待办列表对他不按角色过滤，
+        // 这里也必须同步放开，否则会出现"看得见、点通过却 403"的矛盾
+        if (roles != null && roles.contains("ADMIN")) {
+            return;
+        }
         if (roles == null || !roles.contains(task.getAssigneeRole())) {
             throw new BusinessException(403, "当前账号没有处理该审批节点的权限");
         }

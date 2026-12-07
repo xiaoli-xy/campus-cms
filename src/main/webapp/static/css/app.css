@@ -1206,9 +1206,14 @@ tr.article-leaf .leaf-link:hover {
     flex-shrink: 0;
 }
 
+/* hidden 属性必须能压过下面的 display:flex，否则面板打开后关不掉 */
+.cs-panel[hidden] {
+    display: none;
+}
+
 .cs-panel {
-    position: absolute;
-    z-index: 70;
+    position: fixed;
+    z-index: 200;
     left: 0;
     top: calc(100% + 4px);
     display: flex;
@@ -1286,4 +1291,16 @@ tr.article-leaf .leaf-link:hover {
 .modal-wide .modal-body {
     max-height: 64vh;
     overflow-y: auto;
+}
+
+/* 禁用按钮：用于「已申请下线」这类不可再点的状态 */
+.btn[disabled] {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.btn[disabled]:hover {
+    background: #fff;
+    border-color: var(--line);
+    color: var(--ink-3);
 }

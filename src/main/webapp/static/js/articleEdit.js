@@ -32,9 +32,10 @@
 
             + '<div class="card">'
             + '  <div class="form-row">'
-            + '    <div class="field" style="flex:1 1 60%"><label>标题 *</label>'
+            // 标题不再占满整行，右侧留出固定位置给「所属栏目」，两者都靠左排
+            + '    <div class="field" style="flex:0 1 520px;min-width:280px"><label>标题 *</label>'
             + '      <input id="fTitle" type="text" maxlength="200" placeholder="请输入文章标题"></div>'
-            + '    <div class="field" style="flex:0 0 250px"><label>所属栏目 *</label><div id="catPicker"></div></div>'
+            + '    <div class="field" style="flex:0 0 240px"><label>所属栏目 *</label><div id="catPicker"></div></div>'
             + '  </div>'
             + '  <div class="form-row">'
             + '    <div class="field full"><label>摘要</label>'

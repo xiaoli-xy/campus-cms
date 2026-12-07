@@ -295,21 +295,20 @@
     /**
      * 级联栏目选择器（Windows 资源管理器风格）。
      *
-     * 鼠标移到某一级栏目上，右侧滑出下一级；点击任意一级即可选中，
+     * 鼠标移到某一级栏目上，右侧滑出下一级；点击任意一级即选中，
      * 选中后输入框显示完整路径，例如「校园新闻 / 计算机学院」。
      *
-     * @param {jQuery} $box  容器
-     * @param {Object} cfg   {tree, selectedId, placeholder, allowEmpty, emptyLabel,
-     *                        enabledOnly, disabledIds, onChange}
+     * 面板挂在 body 上并用 fixed 定位：弹窗内部有 transform，
+     * 直接放在弹窗里会被裁剪，也会被父元素的 overflow 切掉。
      */
     App.treeSelect = function ($box, cfg) {
         cfg = cfg || {};
         var tree = cfg.tree || [];
         var value = (cfg.selectedId === undefined || cfg.selectedId === null)
             ? '' : String(cfg.selectedId);
-        var nameMap = {};      // id -> 名称
-        var pathMap = {};      // id -> ['校园新闻','计算机学院']
-        var nodeMap = {};      // id -> node
+        var nameMap = {};
+        var pathMap = {};
+        var nodeMap = {};
 
         (function index(nodes, parents) {
             (nodes || []).forEach(function (n) {
@@ -325,12 +324,18 @@
             return id && pathMap[id] ? pathMap[id].join(' / ') : '';
         }
 
-        function disabled(node) {
+        function isDisabled(node) {
             var id = String(node.categoryId);
             if (cfg.enabledOnly && node.status !== 1) {
                 return true;
             }
             return !!(cfg.disabledIds && cfg.disabledIds.indexOf(id) >= 0);
+        }
+
+        // 同一个容器重复初始化时，先把旧面板移除，避免残留
+        var prev = $box.data('csPanel');
+        if (prev) {
+            prev.remove();
         }
 
         $box.html(
@@ -339,16 +344,32 @@
             + '    <span class="cs-label">' + App.escape(labelOf(value) || (cfg.placeholder || '请选择')) + '</span>'
             + '    <span class="cs-caret">▾</span>'
             + '  </button>'
-            + '  <div class="cs-panel" hidden></div>'
             + '</div>'
         );
 
-        var $panel = $box.find('.cs-panel');
         var $label = $box.find('.cs-label');
+        var $panel = $('<div class="cs-panel" hidden></div>').appendTo(document.body);
+        $box.data('csPanel', $panel);
 
-        /** 渲染第 level 列；parentPath 用于拼完整路径 */
-        function renderColumn(level, nodes, parentChain) {
-            // 清掉 level 及其右侧的列
+        function position() {
+            var trigger = $box.find('.cs-trigger')[0];
+            if (!trigger) { return; }
+            var r = trigger.getBoundingClientRect();
+            $panel.css({position: 'fixed', left: r.left + 'px', top: (r.bottom + 4) + 'px'});
+
+            // 右边放不下就往左挪
+            var w = $panel.outerWidth();
+            if (r.left + w > window.innerWidth - 12) {
+                $panel.css('left', Math.max(8, window.innerWidth - w - 12) + 'px');
+            }
+            // 下面放不下就翻到上方
+            var h = $panel.outerHeight();
+            if (r.bottom + 4 + h > window.innerHeight - 12) {
+                $panel.css('top', Math.max(8, r.top - h - 4) + 'px');
+            }
+        }
+
+        function renderColumn(level, nodes) {
             $panel.find('.cs-col').each(function () {
                 if (Number($(this).data('level')) >= level) {
                     $(this).remove();
@@ -356,26 +377,22 @@
             });
 
             var html = '<ul class="cs-col" data-level="' + level + '">';
-
             if (level === 0 && cfg.allowEmpty) {
                 html += '<li class="cs-item cs-empty' + (value === '' ? ' selected' : '') + '" data-id="">'
                     + App.escape(cfg.emptyLabel || '（顶级栏目）') + '</li>';
             }
-
             (nodes || []).forEach(function (n) {
                 var id = String(n.categoryId);
                 var kids = n.children || [];
-                var off = disabled(n);
                 html += '<li class="cs-item'
                     + (id === value ? ' selected' : '')
-                    + (off ? ' disabled' : '')
+                    + (isDisabled(n) ? ' disabled' : '')
                     + '" data-id="' + id + '" data-has-kids="' + (kids.length ? 1 : 0) + '">'
                     + '<span class="cs-name">' + App.escape(n.categoryName) + '</span>'
                     + (kids.length ? '<span class="cs-arrow">›</span>' : '')
                     + '</li>';
             });
             html += '</ul>';
-
             $panel.append(html);
 
             var $col = $panel.find('.cs-col[data-level="' + level + '"]');
@@ -385,9 +402,7 @@
                 $col.find('.cs-item').removeClass('active');
                 $(this).addClass('active');
 
-                // 注意：jQuery 把 data-has-kids 转成 hasKids，用 data('has-kids') 永远取不到
                 if ($(this).attr('data-has-kids') !== '1') {
-                    // 没有下一级：把右侧的列收掉
                     $panel.find('.cs-col').each(function () {
                         if (Number($(this).data('level')) > level) {
                             $(this).remove();
@@ -397,56 +412,75 @@
                 }
                 var node = nodeMap[id];
                 if (node) {
-                    renderColumn(level + 1, node.children || [], parentChain.concat([node.categoryName]));
+                    renderColumn(level + 1, node.children || []);
                 }
             });
 
-            $col.find('.cs-item').on('click', function () {
+            $col.find('.cs-item').on('click', function (e) {
+                e.stopPropagation();
                 if ($(this).hasClass('disabled')) {
                     return;
                 }
                 var id = String($(this).data('id') || '');
                 value = id;
                 $label.text(id ? labelOf(id) : (cfg.emptyLabel || '请选择'));
-                $panel.prop('hidden', true);
                 $box.data('tsValue', id === '' ? null : Number(id));
+                close();
                 if (typeof cfg.onChange === 'function') {
                     cfg.onChange(id ? Number(id) : null);
                 }
             });
         }
 
+        function open() {
+            renderColumn(0, tree);
+            $panel.prop('hidden', false);
+            // 打开时展开已选项所在层级
+            if (value && pathMap[value]) {
+                var chain = pathMap[value];
+                var nodes = tree;
+                for (var i = 0; i < chain.length - 1 && nodes; i++) {
+                    var found = null;
+                    for (var j = 0; j < nodes.length; j++) {
+                        if (nodes[j].categoryName === chain[i]) {
+                            found = nodes[j];
+                            break;
+                        }
+                    }
+                    if (!found) { break; }
+                    renderColumn(i + 1, found.children || []);
+                    nodes = found.children;
+                }
+                $panel.find('.cs-item[data-id="' + value + '"]').addClass('active');
+            }
+            position();
+        }
+
+        function close() {
+            $panel.prop('hidden', true);
+        }
+
         $box.find('.cs-trigger').on('click', function (e) {
             e.stopPropagation();
-            var willOpen = $panel.prop('hidden');
-            $panel.prop('hidden', !willOpen);
-            if (willOpen) {
-                renderColumn(0, tree, []);
-                // 打开时把已选项所在的层级也展开，方便看到当前位置
-                if (value && pathMap[value]) {
-                    var chain = pathMap[value];
-                    var nodes = tree;
-                    for (var i = 0; i < chain.length - 1 && nodes; i++) {
-                        var found = null;
-                        for (var j = 0; j < nodes.length; j++) {
-                            if (nodes[j].categoryName === chain[i]) {
-                                found = nodes[j];
-                                break;
-                            }
-                        }
-                        if (!found) { break; }
-                        renderColumn(i + 1, found.children || [], chain.slice(0, i + 1));
-                        nodes = found.children;
-                    }
-                    $panel.find('.cs-item[data-id="' + value + '"]').addClass('active');
-                }
+            if ($panel.prop('hidden')) {
+                open();
+            } else {
+                close();
             }
         });
 
-        // 点击外部关闭
-        $(document).on('click.cs-' + ($box.attr('id') || 'x'), function () {
-            $panel.prop('hidden', true);
+        // 面板自身的点击不要冒泡到 document，否则点一下就关
+        $panel.on('click', function (e) {
+            e.stopPropagation();
         });
+
+        // 点击外部 / Esc / 页面滚动，都收起
+        var ns = '.cs-' + ($box.attr('id') || Math.random().toString(36).slice(2));
+        $(document).on('click' + ns, close);
+        $(document).on('keydown' + ns, function (e) {
+            if (e.key === 'Escape') { close(); }
+        });
+        $(window).on('scroll' + ns + ' resize' + ns, close);
 
         return {
             get: function () {
@@ -456,6 +490,10 @@
                 value = (id === null || id === undefined || id === '') ? '' : String(id);
                 $box.data('tsValue', value === '' ? null : Number(value));
                 $label.text(value ? labelOf(value) : (cfg.emptyLabel || '请选择'));
+                $panel.find('.cs-item').removeClass('selected');
+                if (value !== '') {
+                    $panel.find('.cs-item[data-id="' + value + '"]').addClass('selected');
+                }
             }
         };
     };
