@@ -135,14 +135,18 @@
                 + '<td>' + (c.status === 1
                     ? '<span class="badge-status badge-published">启用</span>'
                     : '<span class="badge-status badge-offline">停用</span>') + '</td>'
-                + '<td>' + App.escape(c.description || '-') + '</td>'
-                + '<td style="white-space:nowrap">' + actions + '</td>'
+                // 简介可能很长：限制宽度并省略，否则会把右侧「操作」列挤出可视区
+                + '<td class="cell-muted" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"'
+                + ' title="' + App.escape(c.description || '') + '">'
+                + App.escape(c.description || '-') + '</td>'
+                + '<td style="white-space:nowrap;min-width:210px">' + actions + '</td>'
                 + '</tr>';
         }).join('');
 
         $('#treeBox').html(
             '<div class="table-wrap"><table class="data-table">'
-            + '<thead><tr><th>栏目名称</th><th>物化路径</th><th>文章数</th><th>排序</th><th>状态</th><th>简介</th><th>操作</th></tr></thead>'
+            + '<thead><tr><th>栏目名称</th><th>物化路径</th><th>文章数</th><th>排序</th><th>状态</th>'
+            + '<th style="width:200px">简介</th><th style="width:210px">操作</th></tr></thead>'
             + '<tbody>' + html + '</tbody></table></div>'
         );
 

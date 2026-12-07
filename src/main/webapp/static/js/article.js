@@ -152,7 +152,10 @@
 
             return '<tr>'
                 + '<td><input type="checkbox" class="row-check" data-id="' + a.articleId + '"></td>'
-                + '<td><div class="cell-title">' + App.escape(a.title)
+                // 标题可能很长：限制宽度并省略，否则会把右侧「操作」列挤出可视区
+                + '<td style="max-width:340px;overflow:hidden">'
+                + '<div class="cell-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"'
+                + ' title="' + App.escape(a.title) + '">' + App.escape(a.title)
                 + (a.isTop === 1 ? ' <span class="badge-status badge-rejected">置顶</span>' : '') + '</div>'
                 + '<div class="cell-muted">' + tags + '</div></td>'
                 + '<td>' + App.escape(a.categoryName || '-') + '</td>'
@@ -160,7 +163,7 @@
                 + '<td>' + App.statusBadge(a.status) + '</td>'
                 + '<td>' + (a.viewCount || 0) + '</td>'
                 + '<td class="cell-muted">' + App.fmtTime(a.createTime) + '</td>'
-                + '<td style="white-space:nowrap">' + actions + '</td>'
+                + '<td style="white-space:nowrap;min-width:200px">' + actions + '</td>'
                 + '</tr>';
         }).join('');
 
@@ -173,7 +176,8 @@
             '<div class="table-wrap"><table class="data-table">'
             + '<thead><tr>'
             + '<th style="width:36px"><input type="checkbox" id="checkAll"></th>'
-            + '<th>标题</th><th>栏目</th><th>作者</th><th>状态</th><th>浏览</th><th>创建时间</th><th>操作</th>'
+            + '<th style="width:340px">标题</th><th>栏目</th><th>作者</th><th>状态</th><th>浏览</th>'
+            + '<th>创建时间</th><th style="width:200px">操作</th>'
             + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
         );
 
