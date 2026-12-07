@@ -21,7 +21,7 @@
     App.init().then(function () {
         App.bindShell();
         loadStatusChart();
-        loadTrendChart();
+        loadTopViewed();
         loadDistribution();
         loadTopDownloads();
     }).catch(function () { /* 401 已在 common.js 里跳转 */ });
@@ -79,66 +79,38 @@
     }
 
     // ------------------------------------------------------------------
-    // 2. 近 7 天发布趋势（柱状图）
+    // 2. 阅读量排行（横向条形）
     // ------------------------------------------------------------------
-    function loadTrendChart() {
-        App.get('/stats/publish-trend', {days: 7}).then(function (list) {
+    function loadTopViewed() {
+        App.get('/stats/top-viewed', {limit: 5}).then(function (list) {
             list = list || [];
             if (list.length === 0) {
-                $('#chartTrend').html('<div class="empty">暂无发布记录</div>');
+                $('#chartViewed').html('<div class="empty">还没有阅读数据</div>');
                 return;
             }
-
-            var W = 360, H = 170;
-            var padL = 26, padR = 10, padT = 16, padB = 28;
-            var innerW = W - padL - padR;
-            var innerH = H - padT - padB;
-
-            var max = Math.max.apply(null, list.map(function (i) { return i.count; }));
+            var max = Math.max.apply(null, list.map(function (i) { return i.viewCount || 0; }));
             if (max === 0) { max = 1; }
-            var top = Math.max(2, Math.ceil(max / 2) * 2);
 
-            var step = innerW / list.length;
-            var barW = Math.min(26, step * 0.52);
-
-            var grid = '';
-            [0, 0.5, 1].forEach(function (f) {
-                var y = padT + innerH * (1 - f);
-                grid += '<line class="grid-line" x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '"></line>'
-                    + '<text class="axis-text" x="' + (padL - 6) + '" y="' + (y + 3.5) + '" text-anchor="end">'
-                    + Math.round(top * f) + '</text>';
-            });
-
-            var bars = list.map(function (i, idx) {
-                var h = i.count === 0 ? 0 : Math.max(2, innerH * (i.count / top));
-                var x = padL + step * idx + (step - barW) / 2;
-                var y = padT + innerH - h;
-                return '<rect class="bar" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '"'
-                    + ' width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5"></rect>'
-                    + (i.count > 0
-                        ? '<text class="bar-val" x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1)
-                          + '" text-anchor="middle">' + i.count + '</text>'
-                        : '')
-                    + '<text class="axis-text" x="' + (padL + step * idx + step / 2).toFixed(1) + '"'
-                    + ' y="' + (H - padB + 16) + '" text-anchor="middle">' + App.escape(i.day) + '</text>';
+            var rows = list.map(function (i, idx) {
+                var pct = Math.max(2, Math.round((i.viewCount || 0) / max * 100));
+                return '<div class="viewed-row">'
+                    + '<div class="viewed-head">'
+                    + '  <span class="viewed-rank">' + (idx + 1) + '</span>'
+                    + '  <a class="viewed-title" href="' + App.CTX + '/article/view?id=' + i.articleId + '"'
+                    + '     title="' + App.escape(i.title || '') + '">' + App.escape(i.title || '') + '</a>'
+                    + '  <span class="viewed-num">' + (i.viewCount || 0) + '</span>'
+                    + '</div>'
+                    + '<div class="viewed-bar"><span style="width:' + pct + '%"></span></div>'
+                    + '<div class="viewed-cat">' + App.escape(i.categoryName || '未分类') + '</div>'
+                    + '</div>';
             }).join('');
 
-            var total = list.reduce(function (s, i) { return s + i.count; }, 0);
-
-            $('#chartTrend').html(
-                '<svg viewBox="0 0 ' + W + ' ' + H + '" class="barchart">'
-                + grid
-                + '<line class="axis-line" x1="' + padL + '" y1="' + (padT + innerH)
-                + '" x2="' + (W - padR) + '" y2="' + (padT + innerH) + '"></line>'
-                + bars
-                + '</svg>'
-                + '<div class="chart-foot">近 7 天共发布 <b>' + total + '</b> 篇</div>'
-            );
+            var total = list.reduce(function (s, i) { return s + (i.viewCount || 0); }, 0);
+            $('#chartViewed').html(rows + '<div class="chart-foot">前 5 名合计 <b>' + total + '</b> 次浏览</div>');
         }).catch(function (e) {
-            $('#chartTrend').html('<div class="empty">' + App.escape(e.message || '加载失败') + '</div>');
+            $('#chartViewed').html('<div class="empty">' + App.escape(e.message || '加载失败') + '</div>');
         });
     }
-
     // ------------------------------------------------------------------
     // 3. 栏目分布（横向条形）
     // ------------------------------------------------------------------

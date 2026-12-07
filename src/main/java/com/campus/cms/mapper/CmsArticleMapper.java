@@ -37,6 +37,10 @@ public interface CmsArticleMapper extends BaseMapper<CmsArticle> {
      * @return 每行含 day（yyyy-MM-dd）/ cnt 两个键
      */
     List<Map<String, Object>> countPublishTrend(@Param("start") java.time.LocalDateTime start);
+    /**
+     * 阅读量排行：已发布文章按 view_count 倒序取前 N 条。
+     */
+    List<CmsArticle> selectTopViewed(@Param("limit") int limit);
 
     /**
      * 分页查询文章列表（关联栏目名与作者名）。

@@ -22,7 +22,10 @@
             '<div class="page-head">'
             + '  <div><h2 class="page-title">文章管理</h2>'
             + '    <div class="page-desc">发布必须经两级审批；批量操作为提交审核 / 紧急下架 / 删除</div></div>'
-            + '  <button class="btn btn-primary" id="btnNew">＋ 写文章</button>'
+            + '  <div style="display:flex;gap:8px">'
+            + '    <button class="btn" id="btnBackCategory">← 返回栏目管理</button>'
+            + '    <button class="btn btn-primary" id="btnNew">＋ 写文章</button>'
+            + '  </div>'
             + '</div>'
 
             + '<div class="card">'
@@ -91,6 +94,7 @@
             if (e.key === 'Enter') { state.page = 1; collectFilters(); loadList(); }
         });
         $('#btnNew').on('click', function () { window.location.href = App.CTX + '/article/edit'; });
+        $('#btnBackCategory').on('click', function () { window.location.href = App.CTX + '/category'; });
 
         $('#btnBatchSubmit').on('click', function () { batch('batch-submit', '提交审核'); });
         $('#btnBatchOffline').on('click', function () { batch('batch-offline', '下架'); });

@@ -26,4 +26,8 @@ public interface StatService {
      * @return 每项含 day（MM-dd）与 count
      */
     java.util.List<Map<String, Object>> publishTrend(int days);
+    /**
+     * 阅读量排行：已发布文章按浏览量倒序取前 N 条。
+     */
+    java.util.List<Map<String, Object>> topViewed(int limit);
 }

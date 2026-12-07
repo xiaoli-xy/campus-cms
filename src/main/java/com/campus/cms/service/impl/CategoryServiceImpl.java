@@ -226,6 +226,12 @@ public class CategoryServiceImpl implements CategoryService {
 
         categoryMapper.updateById(category);
 
+        // 编辑时把状态改成停用，同样要带着子孙一起停用
+        if (category.getStatus() != null && category.getStatus() == 0
+                && (current.getStatus() == null || current.getStatus() == 1)) {
+            disableDescendants(current);
+        }
+
         if (parentChanged) {
             String newParentPath = "/";
             if (newParentId != null) {
@@ -288,15 +294,46 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void toggleStatus(Long categoryId) {
         CmsCategory current = categoryMapper.selectById(categoryId);
         if (current == null) {
             throw new BusinessException("栏目不存在");
         }
+        int next = (current.getStatus() != null && current.getStatus() == 1) ? 0 : 1;
+
         CmsCategory patch = new CmsCategory();
         patch.setCategoryId(categoryId);
-        patch.setStatus(current.getStatus() != null && current.getStatus() == 1 ? 0 : 1);
+        patch.setStatus(next);
         categoryMapper.updateById(patch);
+
+        // 停用父栏目时，子孙栏目一并停用：否则会出现「父停子启用」的怪状态，
+        // 用户还能在投稿下拉里选到一个上级已停用的栏目
+        if (next == 0) {
+            disableDescendants(current);
+        }
+    }
+
+    /**
+     * 把某个栏目下的所有子孙栏目置为停用。
+     *
+     * <p>用物化路径前缀一次查出整棵子树，不需要递归查库。
+     */
+    private void disableDescendants(CmsCategory parent) {
+        if (parent.getCatPath() == null || "/".equals(parent.getCatPath())) {
+            return;
+        }
+        List<CmsCategory> descendants = categoryMapper.selectList(
+                new LambdaQueryWrapper<CmsCategory>()
+                        .likeRight(CmsCategory::getCatPath, parent.getCatPath())
+                        .ne(CmsCategory::getCategoryId, parent.getCategoryId())
+                        .eq(CmsCategory::getStatus, 1));
+        for (CmsCategory c : descendants) {
+            CmsCategory patch = new CmsCategory();
+            patch.setCategoryId(c.getCategoryId());
+            patch.setStatus(0);
+            categoryMapper.updateById(patch);
+        }
     }
 
     /**

@@ -136,6 +136,21 @@ public class StatServiceImpl implements StatService {
     }
 
     @Override
+    public List<Map<String, Object>> topViewed(int limit) {
+        int safeLimit = Math.min(Math.max(limit, 1), 20);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (CmsArticle a : articleMapper.selectTopViewed(safeLimit)) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("articleId", a.getArticleId());
+            item.put("title", a.getTitle());
+            item.put("viewCount", a.getViewCount() == null ? 0 : a.getViewCount());
+            item.put("categoryName", a.getCategoryName());
+            item.put("authorName", a.getAuthorName());
+            result.add(item);
+        }
+        return result;
+    }
+    @Override
     public List<Map<String, Object>> publishTrend(int days) {
         int span = Math.min(Math.max(days, 3), 30);
 

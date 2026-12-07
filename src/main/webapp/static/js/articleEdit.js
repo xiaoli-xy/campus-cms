@@ -60,10 +60,19 @@
     }).catch(function () { });
 
     function loadCategories() {
-        App.get('/categories/enabled').then(function (list) {
-            var options = '<option value="">请选择栏目</option>' + (list || []).map(function (c) {
-                return '<option value="' + c.categoryId + '">' + App.escape(c.categoryName) + '</option>';
-            }).join('');
+        // 用树形接口，把多级栏目按缩进展示，长列表里也能看出层级
+        App.get('/categories/tree').then(function (tree) {
+            var options = '<option value="">请选择栏目</option>';
+            (function walk(nodes, depth) {
+                (nodes || []).forEach(function (c) {
+                    var prefix = new Array(depth + 1).join('　') + (depth > 0 ? '└ ' : '');
+                    if (c.status === 1) {
+                        options += '<option value="' + c.categoryId + '">'
+                            + prefix + App.escape(c.categoryName) + '</option>';
+                    }
+                    walk(c.children, depth + 1);
+                });
+            })(tree, 0);
             $('#fCategory').html(options);
         });
     }
@@ -76,18 +85,56 @@
     }
 
     function renderTags(selectedIds) {
-        if (allTags.length === 0) {
-            $('#tagBox').html('<span class="cell-muted">还没有标签，可到「标签检索」页新增</span>');
-            return;
-        }
-        $('#tagBox').html(allTags.map(function (t) {
+        var chips = allTags.map(function (t) {
             var active = selectedIds.indexOf(t.tagId) >= 0 ? ' active' : '';
             return '<span class="cloud-item' + active + '" data-tag="' + t.tagId + '">'
                 + App.escape(t.tagName) + '</span>';
-        }).join(''));
+        }).join('');
 
-        $('#tagBox').find('.cloud-item').on('click', function () {
+        // 「+ 其他」：列表里没有合适的标签时，直接新建一个
+        var addBtn = App.hasPerm('tag:manage')
+            ? '<span class="cloud-item cloud-add" id="tagAdd">+ 其他</span>'
+            : '';
+
+        if (!chips && !addBtn) {
+            $('#tagBox').html('<span class="cell-muted">还没有可选标签</span>');
+            return;
+        }
+        $('#tagBox').html(chips + addBtn);
+
+        $('#tagBox').find('.cloud-item[data-tag]').on('click', function () {
             $(this).toggleClass('active');
+        });
+        $('#tagAdd').on('click', addTag);
+    }
+
+    /** 弹窗输入新标签名，创建成功后自动选中 */
+    function addTag() {
+        Swal.fire({
+            title: '新建标签',
+            input: 'text',
+            inputPlaceholder: '输入标签名称，如：人工智能',
+            showCancelButton: true,
+            confirmButtonText: '创建',
+            cancelButtonText: '取消',
+            inputValidator: function (v) {
+                if (!v || !v.trim()) { return '标签名称不能为空'; }
+                if (v.trim().length > 20) { return '标签名称不能超过 20 个字'; }
+                return null;
+            }
+        }).then(function (r) {
+            if (!r.isConfirmed) { return; }
+            var name = r.value.trim();
+            var keep = selectedTagIds();
+            App.post('/tags', {tagName: name}).then(function (newId) {
+                return App.get('/tags').then(function (list) {
+                    allTags = list || [];
+                    if (newId && keep.indexOf(Number(newId)) < 0) {
+                        keep.push(Number(newId));
+                    }
+                    renderTags(keep);
+                });
+            }).catch(App.err);
         });
     }
 

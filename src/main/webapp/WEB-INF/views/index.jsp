@@ -54,8 +54,8 @@
         <div id="chartStatus"><div class="loading">加载中…</div></div>
     </div>
     <div class="card">
-        <h3 class="card-title">近 7 天发布量</h3>
-        <div id="chartTrend"><div class="loading">加载中…</div></div>
+        <h3 class="card-title">阅读量排行</h3>
+        <div id="chartViewed"><div class="loading">加载中…</div></div>
     </div>
 </div>
 

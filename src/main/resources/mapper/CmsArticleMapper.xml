@@ -122,6 +122,21 @@
         GROUP BY status
     </select>
 
+    <!-- 阅读量排行：已发布文章按浏览量倒序取前 N 条 -->
+    <select id="selectTopViewed" resultMap="articleMap">
+        SELECT a.article_id, a.title, a.summary, a.cover_url, a.category_id, a.author_id,
+               a.status, a.is_top, a.view_count, a.version, a.publish_time,
+               a.create_time, a.update_time, a.deleted,
+               c.category_name AS category_name,
+               u.username      AS author_name,
+               NULL            AS tag_names
+        FROM cms_article a
+        LEFT JOIN cms_category c ON c.category_id = a.category_id
+        LEFT JOIN sys_user u     ON u.user_id = a.author_id
+        WHERE a.deleted = 0 AND a.status = 3
+        ORDER BY a.view_count DESC, a.article_id ASC
+        LIMIT #{limit}
+    </select>
     <!-- 近 N 天发布趋势：按日期聚合，只算已发布 -->
     <select id="countPublishTrend" resultType="java.util.Map">
         SELECT DATE_FORMAT(publish_time, '%Y-%m-%d') AS day, COUNT(*) AS cnt

@@ -34,6 +34,12 @@ public class StatController {
         return Result.ok(statService.categoryDistribution());
     }
 
+    /** 阅读量排行（首页图表用） */
+    @GetMapping("/top-viewed")
+    public Result<List<Map<String, Object>>> topViewed(
+            @RequestParam(defaultValue = "5") int limit) {
+        return Result.ok(statService.topViewed(limit));
+    }
     /** 近 N 天发布趋势（首页折线 / 柱状图用） */
     @GetMapping("/publish-trend")
     public Result<List<Map<String, Object>>> publishTrend(
