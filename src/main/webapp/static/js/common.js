@@ -385,7 +385,8 @@
                 $col.find('.cs-item').removeClass('active');
                 $(this).addClass('active');
 
-                if (!$(this).data('has-kids')) {
+                // 注意：jQuery 把 data-has-kids 转成 hasKids，用 data('has-kids') 永远取不到
+                if ($(this).attr('data-has-kids') !== '1') {
                     // 没有下一级：把右侧的列收掉
                     $panel.find('.cs-col').each(function () {
                         if (Number($(this).data('level')) > level) {

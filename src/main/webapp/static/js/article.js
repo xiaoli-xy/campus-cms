@@ -8,6 +8,7 @@
 
     var state = {page: 1, size: 10, keyword: '', categoryId: '', status: '', sortField: '', asc: false};
     var selected = {};
+    var catFilter = null;
 
     // 从栏目管理页跳过来时会带上 categoryId 与 includeChildren，进来就按栏目筛好
     var urlParams = new URLSearchParams(window.location.search);
@@ -32,7 +33,7 @@
             + '  <div class="toolbar">'
             + '    <div class="field"><label>关键词</label>'
             + '      <input id="fKeyword" type="text" placeholder="标题或摘要"></div>'
-            + '    <div class="field"><label>栏目</label><select id="fCategory"><option value="">全部</option></select></div>'
+            + '    <div class="field" style="flex:0 0 230px"><label>栏目</label><div id="catFilter"></div></div>'
             + '    <div class="field"><label>范围</label>'
             + '      <label class="check-inline"><input type="checkbox" id="fIncludeChildren"> 含子栏目</label></div>'
             + '    <div class="field"><label>状态</label>'
@@ -86,7 +87,8 @@
     function bindEvents() {
         $('#btnSearch').on('click', function () { state.page = 1; collectFilters(); loadList(); });
         $('#btnReset').on('click', function () {
-            $('#fKeyword').val(''); $('#fCategory').val(''); $('#fStatus').val('');
+            $('#fKeyword').val(''); $('#fStatus').val('');
+            if (catFilter) { catFilter.set(''); }
             $('#fSort').val(''); $('#fAsc').val('false'); $('#fIncludeChildren').prop('checked', false);
             state.page = 1; collectFilters(); loadList();
         });
@@ -105,7 +107,7 @@
 
     function collectFilters() {
         state.keyword = $.trim($('#fKeyword').val());
-        state.categoryId = $('#fCategory').val();
+        state.categoryId = catFilter ? catFilter.get() : null;
         state.status = $('#fStatus').val();
         state.sortField = $('#fSort').val();
         state.asc = $('#fAsc').val() === 'true';
@@ -113,18 +115,16 @@
     }
 
     function loadCategories() {
-        App.get('/categories/tree').then(function (list) {
-            var options = '<option value="">全部</option>';
-            (function walk(nodes, depth) {
-                (nodes || []).forEach(function (n) {
-                    var prefix = new Array(depth + 1).join('　') + (depth > 0 ? '└ ' : '');
-                    options += '<option value="' + n.categoryId + '">' + prefix + App.escape(n.categoryName) + '</option>';
-                    walk(n.children, depth + 1);
-                });
-            })(list, 0);
-            $('#fCategory').html(options);
+        App.get('/categories/tree').then(function (tree) {
+            catFilter = App.treeSelect($('#catFilter'), {
+                tree: tree || [],
+                selectedId: initCategoryId,
+                allowEmpty: true,
+                emptyLabel: '全部栏目',
+                placeholder: '全部栏目'
+            });
+            catFilter.set(initCategoryId || '');
             if (initCategoryId) {
-                $('#fCategory').val(String(initCategoryId));
                 $('#fIncludeChildren').prop('checked', initIncludeChildren);
                 state.categoryId = String(initCategoryId);
                 state.includeChildren = initIncludeChildren;
