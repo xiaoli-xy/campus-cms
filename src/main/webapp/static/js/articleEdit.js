@@ -10,6 +10,7 @@
     var articleId = new URLSearchParams(window.location.search).get('id');
     var isEdit = !!articleId;
     var currentVersion = null;
+    var currentStatus = null;
     var allTags = [];
 
     App.init().then(function () {
@@ -101,6 +102,7 @@
     function loadArticle() {
         App.get('/articles/' + articleId).then(function (a) {
             currentVersion = a.version;
+            currentStatus = a.status;
             $('#fTitle').val(a.title);
             $('#fCategory').val(String(a.categoryId));
             $('#fTop').val(String(a.isTop === 1 ? 1 : 0));
@@ -140,8 +142,30 @@
         if (isEdit) {
             payload.version = currentVersion;
             App.put('/articles/' + articleId, payload).then(function () {
-                App.ok('已保存，并生成新版本快照');
-                loadArticle();
+                // 编辑保存后，如果还是草稿 / 已驳回，顺手引导去提交审核，
+                // 否则用户容易停在"改完了但没提交"的状态
+                if (currentStatus === 0 || currentStatus === 4) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: '已保存',
+                        text: '文章已保存并生成新版本。要发布还需要提交审核。',
+                        showCancelButton: true,
+                        confirmButtonText: '现在提交审核',
+                        cancelButtonText: '继续编辑'
+                    }).then(function (r) {
+                        if (r.isConfirmed) {
+                            App.put('/articles/batch-submit', [Number(articleId)]).then(function () {
+                                App.ok('已提交审核');
+                                window.location.href = App.CTX + '/article';
+                            }).catch(App.err);
+                        } else {
+                            loadArticle();
+                        }
+                    });
+                } else {
+                    App.ok('已保存，并生成新版本快照');
+                    loadArticle();
+                }
             }).catch(App.err);
         } else {
             App.post('/articles', payload).then(function (newId) {

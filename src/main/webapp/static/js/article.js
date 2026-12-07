@@ -140,6 +140,11 @@
                 : '<span class="cell-muted">-</span>';
 
             var actions = '<button class="btn btn-sm" data-act="detail" data-id="' + a.articleId + '">详情</button> ';
+            // 草稿或已驳回的文章，直接给一个「提交审核」入口，不必先去勾选再点批量按钮
+            if (App.hasPerm('article:submit') && (a.status === 0 || a.status === 4)) {
+                actions += '<button class="btn btn-primary btn-sm" data-act="submit" data-id="'
+                    + a.articleId + '">提交审核</button> ';
+            }
             if (App.hasPerm('article:edit')) {
                 actions += '<button class="btn btn-sm" data-act="edit" data-id="' + a.articleId + '">编辑</button> ';
             }
@@ -203,6 +208,18 @@
             if (act === 'edit') { window.location.href = App.CTX + '/article/edit?id=' + id; }
             if (act === 'offline') { applyOffline(id); }
             if (act === 'del') { removeOne(id); }
+            if (act === 'submit') { submitOne(id); }
+        });
+    }
+
+    /** 单篇提交审核：复用批量接口，传一个只含该文章的数组 */
+    function submitOne(id) {
+        App.confirm('提交后文章进入「待审核」，等待栏目编辑初审。确定提交？', '提交审核').then(function (yes) {
+            if (!yes) { return; }
+            App.put('/articles/batch-submit', [id]).then(function () {
+                App.ok('已提交审核');
+                loadList();
+            }).catch(App.err);
         });
     }
 

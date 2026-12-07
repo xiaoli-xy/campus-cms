@@ -29,7 +29,7 @@
             + '    <div class="field"><label>上级栏目</label>'
             + '      <select id="fParent"><option value="">（顶级栏目）</option></select></div>'
             + '    <div class="field"><label>排序号</label>'
-            + '      <input id="fSort" type="number" value="0" min="0" placeholder="数字越小越靠前"></div>'
+            + '      <input id="fSort" type="number" min="0" placeholder="留空自动排到最后"></div>'
             + '    <div class="field"><label>状态</label>'
             + '      <select id="fStatus"><option value="1">启用</option><option value="0">停用</option></select></div>'
             + '    <div class="field full"><label>栏目简介</label>'
@@ -109,6 +109,11 @@
             var canDel = App.hasPerm('category:delete');
 
             var actions = '';
+            if (canEdit) {
+                // 上移 / 下移：用户不用理解排序号，点箭头就能调顺序
+                actions += '<button class="btn btn-sm" data-act="up" data-id="' + c.categoryId + '" title="上移">↑</button> ';
+                actions += '<button class="btn btn-sm" data-act="down" data-id="' + c.categoryId + '" title="下移">↓</button> ';
+            }
             if (canAdd) {
                 actions += '<button class="btn btn-sm" data-act="child" data-id="' + c.categoryId + '">加子栏目</button> ';
             }
@@ -168,6 +173,12 @@
     }
 
     function handleAction(act, id) {
+        if (act === 'up' || act === 'down') {
+            App.put('/categories/' + id + '/move?direction=' + act).then(function () {
+                loadTree();
+            }).catch(App.err);
+            return;
+        }
         if (act === 'child') {
             resetForm();
             $('#fParent').val(String(id));
@@ -188,10 +199,21 @@
             return;
         }
         if (act === 'toggle') {
-            App.put('/categories/' + id + '/status').then(function () {
-                App.ok('状态已切换');
-                loadTree();
-            }).catch(App.err);
+            var node = findNode(treeData, id);
+            var isCurrentlyOn = node && node.status === 1;
+
+            // 停用是有副作用的操作：栏目会从投稿下拉里消失，先讲清楚再执行
+            var confirmText = isCurrentlyOn
+                ? '停用后该栏目不会出现在「写文章」的栏目下拉里，已有的文章不受影响。确定停用？'
+                : '启用后该栏目会重新出现在「写文章」的栏目下拉里。确定启用？';
+
+            App.confirm(confirmText, isCurrentlyOn ? '停用栏目' : '启用栏目').then(function (yes) {
+                if (!yes) { return; }
+                App.put('/categories/' + id + '/status').then(function () {
+                    App.ok(isCurrentlyOn ? '已停用' : '已启用');
+                    loadTree();
+                }).catch(App.err);
+            });
             return;
         }
         if (act === 'del') {
@@ -212,10 +234,12 @@
             return;
         }
         var parentVal = $('#fParent').val();
+        var sortVal = $.trim($('#fSort').val());
         var payload = {
             categoryName: name,
             parentId: parentVal === '' ? null : Number(parentVal),
-            sortNo: Number($('#fSort').val() || 0),
+            // 留空表示"排到最后"，由后端取同级最大排序号 + 10
+            sortNo: sortVal === '' ? null : Number(sortVal),
             status: Number($('#fStatus').val()),
             description: $.trim($('#fDesc').val())
         };
@@ -236,7 +260,7 @@
         $('#formTitle').text('新增栏目');
         $('#fName').val('');
         $('#fParent').val('');
-        $('#fSort').val(0);
+        $('#fSort').val('');
         $('#fStatus').val('1');
         $('#fDesc').val('');
     }

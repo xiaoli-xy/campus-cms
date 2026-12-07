@@ -45,7 +45,7 @@ public class PageController {
             {"category",   "栏目管理",   "/category",   null},
             {"article",    "文章管理",   "/article",    null},
             {"audit",      "待办审批",   "/audit",      "article:audit"},
-            {"comment",    "评论与举报", "/comment",    null},
+            {"comment",    "评论与举报", "/comment",    "comment:manage"},
             {"attachment", "附件管理",   "/attachment", null},
             {"search",     "标签检索",   "/search",     null},
             {"log",        "操作日志",   "/log",        "log:view"},
@@ -134,6 +134,10 @@ public class PageController {
 
     @GetMapping("/comment")
     public String comment(Model model, HttpSession session) {
+        // 评论与举报是管理页：没有 comment:manage 的账号直接回首页
+        if (!hasPerm(session, "comment:manage")) {
+            return "redirect:/index";
+        }
         shell(model, session, "comment", "评论与举报", "敏感词分两级：替换级替换为 ***，拦截级直接拒绝提交");
         return "comment";
     }

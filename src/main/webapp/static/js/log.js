@@ -6,7 +6,7 @@
 (function () {
     'use strict';
 
-    var state = {page: 1, size: 15, keyword: '', status: ''};
+    var state = {page: 1, size: 15, keyword: '', status: '', username: '', startTime: '', endTime: ''};
 
     App.init().then(function () {
         App.bindShell();
@@ -25,8 +25,14 @@
 
             + '<div class="card">'
             + '  <div class="toolbar">'
-            + '    <div class="field" style="flex:1 1 260px"><label>关键词</label>'
+            + '    <div class="field" style="flex:1 1 220px"><label>关键词</label>'
             + '      <input id="fKeyword" type="text" placeholder="账号 / 操作 / 接口地址"></div>'
+            + '    <div class="field"><label>操作人</label>'
+            + '      <input id="fUsername" type="text" placeholder="精确匹配" style="width:120px"></div>'
+            + '    <div class="field"><label>开始时间</label>'
+            + '      <input id="fStart" type="date" style="width:150px"></div>'
+            + '    <div class="field"><label>结束时间</label>'
+            + '      <input id="fEnd" type="date" style="width:150px"></div>'
             + '    <div class="field"><label>结果</label>'
             + '      <select id="fStatus"><option value="">全部</option>'
             + '        <option value="1">成功</option><option value="0">失败</option></select></div>'
@@ -38,20 +44,37 @@
             + '</div>'
         );
 
+        function collect() {
+            state.keyword = $.trim($('#fKeyword').val());
+            state.username = $.trim($('#fUsername').val());
+            state.startTime = $('#fStart').val();
+            state.endTime = $('#fEnd').val();
+            state.status = $('#fStatus').val();
+        }
+
         $('#btnSearch').on('click', function () {
             state.page = 1;
-            state.keyword = $.trim($('#fKeyword').val());
-            state.status = $('#fStatus').val();
+            collect();
+            if (state.startTime && state.endTime && state.startTime > state.endTime) {
+                App.err({message: '开始时间不能晚于结束时间'});
+                return;
+            }
             load();
         });
-        $('#fKeyword').on('keydown', function (e) {
+        $('#fKeyword, #fUsername').on('keydown', function (e) {
             if (e.key === 'Enter') { $('#btnSearch').trigger('click'); }
         });
         $('#btnReset').on('click', function () {
             $('#fKeyword').val('');
+            $('#fUsername').val('');
+            $('#fStart').val('');
+            $('#fEnd').val('');
             $('#fStatus').val('');
             state.page = 1;
             state.keyword = '';
+            state.username = '';
+            state.startTime = '';
+            state.endTime = '';
             state.status = '';
             load();
         });
@@ -63,6 +86,9 @@
         var params = {page: state.page, size: state.size};
         if (state.keyword) { params.keyword = state.keyword; }
         if (state.status !== '') { params.status = state.status; }
+        if (state.username) { params.username = state.username; }
+        if (state.startTime) { params.startTime = state.startTime; }
+        if (state.endTime) { params.endTime = state.endTime; }
 
         App.get('/logs', params).then(function (d) {
             var rows = (d.records || []).map(function (l) {

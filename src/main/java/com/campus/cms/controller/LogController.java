@@ -24,13 +24,22 @@ public class LogController {
     @Autowired
     private LogService logService;
 
+    /**
+     * 日志分页查询。
+     *
+     * <p>支持四类条件组合：关键词（账号 / 操作 / 接口）、结果状态、
+     * 操作人精确匹配、时间范围。
+     */
     @GetMapping
     @RequirePermission("log:view")
     public Result<PageResult<SysOperationLog>> page(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "15") int size,
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Integer status) {
-        return Result.ok(logService.page(page, size, keyword, status));
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String startTime,
+            @RequestParam(required = false) String endTime) {
+        return Result.ok(logService.page(page, size, keyword, status, username, startTime, endTime));
     }
 }
