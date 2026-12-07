@@ -14,12 +14,14 @@
             background: #e8f1ff; color: #0d6efd; border: 1px solid #b9d4ff;
             border-radius: 15px; cursor: pointer; font-size: 14px;
         }
-        .tag:hover { background: #0d6efd; color: #fff; }
+        .tag:hover, .tag.active { background: #0d6efd; color: #fff; }
         .tag .count { opacity: .7; font-size: 12px; margin-left: 4px; }
         .search-box { margin: 8px 0; display: flex; gap: 8px; }
         .search-box input { flex: 1; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; }
         .search-box button { padding: 8px 18px; border: 0; border-radius: 4px; background: #0d6efd; color: #fff; cursor: pointer; }
         .result-item { padding: 8px 4px; border-bottom: 1px dashed #eee; font-size: 14px; }
+        .r-title { color: #222; }
+        .r-sum { color: #888; font-size: 12px; margin-top: 2px; }
         .muted { color: #888; font-size: 13px; }
     </style>
 </head>
@@ -33,7 +35,7 @@
     <h2>文章检索</h2>
     <div class="card">
         <div class="search-box">
-            <input type="text" id="keyword" placeholder="输入文章标题关键词，回车或点搜索">
+            <input type="text" id="keyword" placeholder="输入标题关键词，或直接点上方标签按标签检索">
             <button id="btnSearch">搜索</button>
         </div>
         <div class="muted" id="searchTip"></div>

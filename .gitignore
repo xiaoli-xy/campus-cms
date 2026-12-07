@@ -37,3 +37,6 @@ desktop.ini
 # ---------- 本地私有配置（如果有） ----------
 # 团队共用的 jdbc.properties 要提交；个人密码可写到本文件覆盖
 local.properties
+
+# Word 打开文档时产生的临时锁文件
+~$*.docx
