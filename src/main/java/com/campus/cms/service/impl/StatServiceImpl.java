@@ -20,8 +20,11 @@ import com.campus.cms.service.StatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -127,6 +130,38 @@ public class StatServiceImpl implements StatService {
             item.put("categoryId", category.getCategoryId());
             item.put("categoryName", category.getCategoryName());
             item.put("count", countMap.getOrDefault(category.getCategoryId(), 0L));
+            result.add(item);
+        }
+        return result;
+    }
+
+    @Override
+    public List<Map<String, Object>> publishTrend(int days) {
+        int span = Math.min(Math.max(days, 3), 30);
+
+        // 今天往前推 span-1 天的 0 点，作为统计起点
+        LocalDate today = LocalDate.now();
+        LocalDate from = today.minusDays(span - 1L);
+
+        Map<String, Long> countByDay = new HashMap<>();
+        for (Map<String, Object> row : articleMapper.countPublishTrend(from.atStartOfDay())) {
+            Object day = row.get("day");
+            Object cnt = row.get("cnt");
+            if (day != null && cnt instanceof Number) {
+                countByDay.put(String.valueOf(day), ((Number) cnt).longValue());
+            }
+        }
+
+        // 补齐没有数据的日期，前端可以直接按顺序画柱子
+        List<Map<String, Object>> result = new ArrayList<>();
+        DateTimeFormatter source = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        DateTimeFormatter label = DateTimeFormatter.ofPattern("MM-dd");
+        for (int i = 0; i < span; i++) {
+            LocalDate date = from.plusDays(i);
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("day", date.format(label));
+            item.put("fullDay", date.format(source));
+            item.put("count", countByDay.getOrDefault(date.format(source), 0L));
             result.add(item);
         }
         return result;

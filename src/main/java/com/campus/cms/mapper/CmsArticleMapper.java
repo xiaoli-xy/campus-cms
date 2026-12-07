@@ -29,6 +29,16 @@ public interface CmsArticleMapper extends BaseMapper<CmsArticle> {
     List<Map<String, Object>> countGroupByCategory();
 
     /**
+     * 近 N 天的发布量：按 publish_time 的日期分组。
+     *
+     * <p>只统计已发布（status=3）的文章，用于首页趋势图。
+     *
+     * @param start 起始时间（含），一般传「今天往前推 N-1 天的 0 点」
+     * @return 每行含 day（yyyy-MM-dd）/ cnt 两个键
+     */
+    List<Map<String, Object>> countPublishTrend(@Param("start") java.time.LocalDateTime start);
+
+    /**
      * 分页查询文章列表（关联栏目名与作者名）。
      *
      * <p>关联信息用 LEFT JOIN 一次取回，避免「先查文章列表、再逐条查栏目名」的 N+1。

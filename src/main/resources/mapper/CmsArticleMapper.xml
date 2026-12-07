@@ -115,6 +115,17 @@
         GROUP BY status
     </select>
 
+    <!-- 近 N 天发布趋势：按日期聚合，只算已发布 -->
+    <select id="countPublishTrend" resultType="java.util.Map">
+        SELECT DATE_FORMAT(publish_time, '%Y-%m-%d') AS day, COUNT(*) AS cnt
+        FROM cms_article
+        WHERE deleted = 0
+          AND status = 3
+          AND publish_time IS NOT NULL
+          AND publish_time &gt;= #{start}
+        GROUP BY DATE_FORMAT(publish_time, '%Y-%m-%d')
+    </select>
+
     <!-- ============ 检索（只暴露已发布内容） ============ -->
 
     <sql id="publishedColumns">

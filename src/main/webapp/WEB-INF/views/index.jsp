@@ -48,6 +48,17 @@
     </div>
 </div>
 
+<div class="chart-grid">
+    <div class="card">
+        <h3 class="card-title">文章状态分布</h3>
+        <div id="chartStatus"><div class="loading">加载中…</div></div>
+    </div>
+    <div class="card">
+        <h3 class="card-title">近 7 天发布量</h3>
+        <div id="chartTrend"><div class="loading">加载中…</div></div>
+    </div>
+</div>
+
 <div class="card">
     <h3 class="card-title">最新文章</h3>
     <c:choose>
@@ -88,14 +99,15 @@
 </c:if>
 
 <%-- 下面两块由 JS 通过 RESTful 接口异步加载 --%>
-<div class="card">
-    <h3 class="card-title">栏目分布</h3>
-    <div id="dist"><div class="loading">加载中…</div></div>
-</div>
-
-<div class="card">
-    <h3 class="card-title">附件下载排行</h3>
-    <div id="top"><div class="loading">加载中…</div></div>
+<div class="chart-grid">
+    <div class="card">
+        <h3 class="card-title">各栏目文章数</h3>
+        <div id="dist"><div class="loading">加载中…</div></div>
+    </div>
+    <div class="card">
+        <h3 class="card-title">附件下载排行</h3>
+        <div id="top"><div class="loading">加载中…</div></div>
+    </div>
 </div>
 
 <%@ include file="common/layout-bottom.jsp" %>

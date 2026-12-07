@@ -6,6 +6,7 @@ import com.campus.cms.service.StatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -31,5 +32,12 @@ public class StatController {
     @GetMapping("/category-distribution")
     public Result<List<Map<String, Object>>> categoryDistribution() {
         return Result.ok(statService.categoryDistribution());
+    }
+
+    /** 近 N 天发布趋势（首页折线 / 柱状图用） */
+    @GetMapping("/publish-trend")
+    public Result<List<Map<String, Object>>> publishTrend(
+            @RequestParam(defaultValue = "7") int days) {
+        return Result.ok(statService.publishTrend(days));
     }
 }

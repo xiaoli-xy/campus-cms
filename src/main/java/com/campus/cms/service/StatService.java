@@ -16,4 +16,14 @@ public interface StatService {
      * 栏目分布：每个栏目下的文章数（一次 GROUP BY，不是 N 次 count）。
      */
     java.util.List<Map<String, Object>> categoryDistribution();
+
+    /**
+     * 近 N 天的发布趋势。
+     *
+     * <p>没有发布记录的日期也会补 0，保证前端画出来的柱子是连续的 N 天。
+     *
+     * @param days 天数，限定 3~30
+     * @return 每项含 day（MM-dd）与 count
+     */
+    java.util.List<Map<String, Object>> publishTrend(int days);
 }
