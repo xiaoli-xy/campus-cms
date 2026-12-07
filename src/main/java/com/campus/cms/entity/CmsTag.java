@@ -9,27 +9,27 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 标签表。
+ * 标签实体，对应表 cms_tag。
  *
- * <p>对应数据表 {@code cms_tag}。
+ * <p>标签名唯一。useCount 记录被引用次数，标签云按这个数字决定字号大小。
  */
 @TableName("cms_tag")
 public class CmsTag {
 
-    /** 标签ID */
+    /** 标签主键 */
     @TableId(value = "tag_id", type = IdType.AUTO)
     private Long tagId;
 
-    /** 标签名 */
+    /** 标签名称，唯一，最长 30 字 */
     private String tagName;
 
-    /** 标签颜色 */
+    /** 标签颜色，前端渲染用 */
     private String tagColor;
 
-    /** 被引用次数（标签云权重） */
+    /** 被引用次数，标签云按它加权 */
     private Integer useCount;
 
-    /** 状态：1启用 0停用 */
+    /** 状态：1 启用 0 停用 */
     private Integer status;
 
     /** 创建时间 */

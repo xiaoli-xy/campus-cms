@@ -7,17 +7,11 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
 /**
- * 公共字段自动填充（公共模块）。
+ * MyBatis-Plus 字段自动填充。
  *
- * <p>实体上用 {@code @TableField(fill = ...)} 标注的字段，在 insert / update 时
- * 由 MyBatis-Plus 回调本类自动写入，业务代码不需要手动 set 时间。
- *
- * <p>为什么用自动填充而不是数据库默认值：
- * <ul>
- *   <li>{@code ON UPDATE CURRENT_TIMESTAMP} 只在记录真的被改时生效，
- *       而 MyBatis-Plus 的动态 SQL 可能只更新部分字段，行为与预期不一致</li>
- *   <li>时间由应用统一生成，多台机器部署时不会因数据库时钟不同而错乱</li>
- * </ul>
+ * <p>插入时补 createTime，更新时补 updateTime。
+ * 只有把本类注册到 GlobalConfig 的 metaObjectHandler，填充才会生效——
+ * 只加注解不注册是常见的坑，表现是创建时间一直为 null。
  */
 @Component
 public class MyMetaObjectHandler implements MetaObjectHandler {

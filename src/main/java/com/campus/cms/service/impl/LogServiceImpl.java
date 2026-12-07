@@ -16,7 +16,10 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * 操作日志查询实现（公共模块）。
+ * 操作日志查询实现。
+ *
+ * <p>四种条件：关键词（账号/操作/接口）、结果状态、操作人精确匹配、时间范围。
+ * 时间只给日期时，结束时间补到当天 23:59:59，否则查不到当天的数据。
  */
 @Service
 public class LogServiceImpl implements LogService {

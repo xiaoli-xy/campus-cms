@@ -1,0 +1,2339 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "校园资讯内容管理系统 API",
+    "version": "1.0.0",
+    "description": "《JAVA 框架技术（一）》课程项目接口集合。\n\n使用说明：\n1. 先调「01 用户与权限」里的登录接口，ApiFox 会自动保存 cookie，后续请求带上即可；\n2. 写接口的返回码：200 成功、400 参数或状态不允许、401 未登录、403 权限不足、404 不存在、409 版本冲突；\n3. 文章修改必须带 version，否则会返回 409。"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080/campus-cms",
+      "description": "本地 Tomcat"
+    }
+  ],
+  "tags": [
+    {
+      "name": "01 用户与权限",
+      "description": "注册、登录、退出、用户管理"
+    },
+    {
+      "name": "02 文章管理",
+      "description": "投稿、编辑、批量操作、版本与回滚"
+    },
+    {
+      "name": "03 栏目管理",
+      "description": "多级栏目、排序、启停、删除保护"
+    },
+    {
+      "name": "04 审核流转",
+      "description": "待办、初审、终审、下线申请"
+    },
+    {
+      "name": "05 评论与举报",
+      "description": "评论治理与举报处置"
+    },
+    {
+      "name": "06 附件管理",
+      "description": "上传下载、秒传、密级授权"
+    },
+    {
+      "name": "07 标签检索",
+      "description": "标签维护、标签云、内容检索"
+    },
+    {
+      "name": "08 统计看板",
+      "description": "首页汇总与图表数据"
+    },
+    {
+      "name": "09 操作日志",
+      "description": "操作审计查询"
+    }
+  ],
+  "paths": {
+    "/api/user/register": {
+      "post": {
+        "tags": [
+          "01 用户与权限"
+        ],
+        "summary": "注册",
+        "operationId": "post_api_user_register",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "公开接口，不需要登录",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "username": "stu2024",
+                "password": "123456",
+                "realName": "张三",
+                "email": "stu@example.com"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/user/login": {
+      "post": {
+        "tags": [
+          "01 用户与权限"
+        ],
+        "summary": "登录",
+        "operationId": "post_api_user_login",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "公开接口；登录成功后 session 里保存用户，后续请求自动带 cookie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "username": "zhangsan",
+                "password": "123456"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/user/logout": {
+      "post": {
+        "tags": [
+          "01 用户与权限"
+        ],
+        "summary": "退出",
+        "operationId": "post_api_user_logout",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "清空 session"
+      }
+    },
+    "/api/user/current": {
+      "get": {
+        "tags": [
+          "01 用户与权限"
+        ],
+        "summary": "当前用户信息",
+        "operationId": "get_api_user_current",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "返回用户、角色与权限码集合，前端据此渲染菜单"
+      }
+    },
+    "/api/users/page": {
+      "get": {
+        "tags": [
+          "01 用户与权限"
+        ],
+        "summary": "用户分页",
+        "operationId": "get_api_users_page",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10"
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "需要 user:manage"
+      }
+    },
+    "/api/users/{userId}/roles/{roleId}": {
+      "put": {
+        "tags": [
+          "01 用户与权限"
+        ],
+        "summary": "分配角色",
+        "operationId": "put_api_users_userId_roles_roleId",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "4"
+          },
+          {
+            "name": "roleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "单角色模型，分配新角色会替换旧角色"
+      }
+    },
+    "/api/articles": {
+      "get": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "文章分页查询",
+        "operationId": "get_api_articles",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10"
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "竞赛"
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "includeChildren",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "true"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "3"
+          },
+          {
+            "name": "sortField",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "viewCount"
+          },
+          {
+            "name": "asc",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "false"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "排序字段只接受 viewCount / publishTime / title；含子栏目时按物化路径前缀过滤"
+      },
+      "post": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "新增文章",
+        "operationId": "post_api_articles",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "保存后状态为草稿；需要 article:add",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "title": "测试文章",
+                "summary": "摘要",
+                "content": "<p>正文</p>",
+                "categoryId": 7,
+                "tagIds": [
+                  1,
+                  3
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/articles/{articleId}": {
+      "get": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "文章详情（计浏览量）",
+        "operationId": "get_api_articles_articleId",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "只有已发布文章会累加浏览量"
+      },
+      "put": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "修改文章",
+        "operationId": "put_api_articles_articleId",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "必须带 version；版本过期返回 409；审批中不允许编辑",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "articleId": 1,
+                "title": "改后的标题",
+                "content": "<p>改后的正文</p>",
+                "categoryId": 7,
+                "version": 2
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "删除文章",
+        "operationId": "delete_api_articles_articleId",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "逻辑删除；审批中不允许删除；需要 article:delete"
+      }
+    },
+    "/api/articles/{articleId}/edit": {
+      "get": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "文章详情（不计浏览量）",
+        "operationId": "get_api_articles_articleId_edit",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "编辑页与审批页使用，避免刷高浏览量"
+      }
+    },
+    "/api/articles/batch-submit": {
+      "put": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "批量提交审核",
+        "operationId": "put_api_articles_batch-submit",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "只接受草稿或已驳回状态；单篇提交也走这个接口",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": [
+                1,
+                2
+              ]
+            }
+          }
+        }
+      }
+    },
+    "/api/articles/batch-offline": {
+      "put": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "批量下架",
+        "operationId": "put_api_articles_batch-offline",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "只对已发布文章有效",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": [
+                1
+              ]
+            }
+          }
+        }
+      }
+    },
+    "/api/articles/batch-delete": {
+      "delete": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "批量删除",
+        "operationId": "delete_api_articles_batch-delete",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": [
+                1,
+                2
+              ]
+            }
+          }
+        }
+      }
+    },
+    "/api/articles/{articleId}/versions": {
+      "get": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "版本历史",
+        "operationId": "get_api_articles_articleId_versions",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "按版本号倒序，回滚时从这里取版本号"
+      }
+    },
+    "/api/articles/{articleId}/rollback/{versionNo}": {
+      "put": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "回滚到指定版本",
+        "operationId": "put_api_articles_articleId_rollback_versionNo",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "versionNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "回滚会生成新的一版，历史不删除"
+      }
+    },
+    "/api/articles/{articleId}/flows": {
+      "get": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "状态轨迹",
+        "operationId": "get_api_articles_articleId_flows",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "详情页时间线的数据来源"
+      }
+    },
+    "/api/articles/{articleId}/offline-apply": {
+      "post": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "申请下线",
+        "operationId": "post_api_articles_articleId_offline-apply",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "同一篇文章不能重复提交待审批的申请",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "reason": "内容需要更正"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/articles/{articleId}/tags": {
+      "put": {
+        "tags": [
+          "02 文章管理"
+        ],
+        "summary": "绑定标签",
+        "operationId": "put_api_articles_articleId_tags",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "整体覆盖：先删旧关联再插入",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": [
+                1,
+                3
+              ]
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/tree": {
+      "get": {
+        "tags": [
+          "03 栏目管理"
+        ],
+        "summary": "栏目树",
+        "operationId": "get_api_categories_tree",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "返回嵌套结构，含文章数（本栏目及子孙合计）"
+      }
+    },
+    "/api/categories/enabled": {
+      "get": {
+        "tags": [
+          "03 栏目管理"
+        ],
+        "summary": "启用栏目列表",
+        "operationId": "get_api_categories_enabled",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "平铺返回，供下拉使用"
+      }
+    },
+    "/api/categories/page": {
+      "get": {
+        "tags": [
+          "03 栏目管理"
+        ],
+        "summary": "栏目分页",
+        "operationId": "get_api_categories_page",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10"
+          },
+          {
+            "name": "categoryName",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories": {
+      "post": {
+        "tags": [
+          "03 栏目管理"
+        ],
+        "summary": "新增栏目",
+        "operationId": "post_api_categories",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "不传 status 默认启用，不传 sortNo 自动排到最后；路径由后端回填",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "categoryName": "校园公告",
+                "parentId": 7,
+                "description": "公告类"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/{categoryId}": {
+      "put": {
+        "tags": [
+          "03 栏目管理"
+        ],
+        "summary": "修改栏目",
+        "operationId": "put_api_categories_categoryId",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "19"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "改上级会重算子树路径；移动到自己的子孙下会被拒绝",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "categoryId": 19,
+                "categoryName": "校园公告改",
+                "parentId": 7,
+                "description": "改后的简介"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "03 栏目管理"
+        ],
+        "summary": "删除栏目",
+        "operationId": "delete_api_categories_categoryId",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "19"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "有子栏目或有文章时拒绝删除"
+      }
+    },
+    "/api/categories/{categoryId}/status": {
+      "put": {
+        "tags": [
+          "03 栏目管理"
+        ],
+        "summary": "启用 / 停用",
+        "operationId": "put_api_categories_categoryId_status",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "19"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "停用父栏目会级联停用所有子孙"
+      }
+    },
+    "/api/audit/tasks": {
+      "get": {
+        "tags": [
+          "04 审核流转"
+        ],
+        "summary": "我的待办",
+        "operationId": "get_api_audit_tasks",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "按当前用户角色过滤；管理员可见全部"
+      }
+    },
+    "/api/audit/tasks/count": {
+      "get": {
+        "tags": [
+          "04 审核流转"
+        ],
+        "summary": "待办数量",
+        "operationId": "get_api_audit_tasks_count",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "首页红点用"
+      }
+    },
+    "/api/audit/tasks/{taskId}/approve": {
+      "put": {
+        "tags": [
+          "04 审核流转"
+        ],
+        "summary": "审批通过",
+        "operationId": "put_api_audit_tasks_taskId_approve",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "初审通过转复审并创建终审任务；终审通过直接发布",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "opinion": "同意"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/tasks/{taskId}/reject": {
+      "put": {
+        "tags": [
+          "04 审核流转"
+        ],
+        "summary": "审批驳回",
+        "operationId": "put_api_audit_tasks_taskId_reject",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "驳回必须填意见；文章回到已驳回状态",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "opinion": "内容不完整，请补充"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/records/{articleId}": {
+      "get": {
+        "tags": [
+          "04 审核流转"
+        ],
+        "summary": "审批记录",
+        "operationId": "get_api_audit_records_articleId",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/offline-applies": {
+      "get": {
+        "tags": [
+          "04 审核流转"
+        ],
+        "summary": "下线申请列表",
+        "operationId": "get_api_audit_offline-applies",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/offline-applies/{applyId}/approve": {
+      "put": {
+        "tags": [
+          "04 审核流转"
+        ],
+        "summary": "下线申请通过",
+        "operationId": "put_api_audit_offline-applies_applyId_approve",
+        "parameters": [
+          {
+            "name": "applyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "申请人不能审批自己的申请（回避原则）",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "opinion": "同意下线"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/offline-applies/{applyId}/reject": {
+      "put": {
+        "tags": [
+          "04 审核流转"
+        ],
+        "summary": "下线申请驳回",
+        "operationId": "put_api_audit_offline-applies_applyId_reject",
+        "parameters": [
+          {
+            "name": "applyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "opinion": "理由不充分"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/status-dict": {
+      "get": {
+        "tags": [
+          "04 审核流转"
+        ],
+        "summary": "状态字典",
+        "operationId": "get_api_audit_status-dict",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "前端渲染徽标与下拉用"
+      }
+    },
+    "/api/comments": {
+      "get": {
+        "tags": [
+          "05 评论与举报"
+        ],
+        "summary": "评论分页",
+        "operationId": "get_api_comments",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10"
+          },
+          {
+            "name": "articleId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comments/{commentId}/status": {
+      "put": {
+        "tags": [
+          "05 评论与举报"
+        ],
+        "summary": "屏蔽 / 恢复评论",
+        "operationId": "put_api_comments_commentId_status",
+        "parameters": [
+          {
+            "name": "commentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "需要 comment:manage"
+      }
+    },
+    "/api/comments/reports": {
+      "get": {
+        "tags": [
+          "05 评论与举报"
+        ],
+        "summary": "举报单列表",
+        "operationId": "get_api_comments_reports",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comments/reports/{reportId}/handle": {
+      "put": {
+        "tags": [
+          "05 评论与举报"
+        ],
+        "summary": "处置举报",
+        "operationId": "put_api_comments_reports_reportId_handle",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "需要 report:handle",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "result": 1,
+                "opinion": "已屏蔽"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attachments/upload": {
+      "post": {
+        "tags": [
+          "06 附件管理"
+        ],
+        "summary": "上传附件",
+        "operationId": "post_api_attachments_upload",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "form-data 上传；后缀白名单校验；相同 md5 走秒传，不重复占磁盘"
+      }
+    },
+    "/api/attachments": {
+      "get": {
+        "tags": [
+          "06 附件管理"
+        ],
+        "summary": "附件列表",
+        "operationId": "get_api_attachments",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10"
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attachments/{attachmentId}/download": {
+      "get": {
+        "tags": [
+          "06 附件管理"
+        ],
+        "summary": "下载附件",
+        "operationId": "get_api_attachments_attachmentId_download",
+        "parameters": [
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "机密附件需要先申请授权"
+      }
+    },
+    "/api/attachments/top": {
+      "get": {
+        "tags": [
+          "06 附件管理"
+        ],
+        "summary": "下载排行",
+        "operationId": "get_api_attachments_top",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "5"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attachments/allowed-extensions": {
+      "get": {
+        "tags": [
+          "06 附件管理"
+        ],
+        "summary": "允许的后缀列表",
+        "operationId": "get_api_attachments_allowed-extensions",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "前端上传前提示用"
+      }
+    },
+    "/api/attachments/{attachmentId}/apply": {
+      "post": {
+        "tags": [
+          "06 附件管理"
+        ],
+        "summary": "申请下载授权",
+        "operationId": "post_api_attachments_attachmentId_apply",
+        "parameters": [
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "reason": "工作需要"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attachments/applies": {
+      "get": {
+        "tags": [
+          "06 附件管理"
+        ],
+        "summary": "授权申请列表",
+        "operationId": "get_api_attachments_applies",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attachments/applies/{applyId}/approve": {
+      "put": {
+        "tags": [
+          "06 附件管理"
+        ],
+        "summary": "批准下载授权",
+        "operationId": "put_api_attachments_applies_applyId_approve",
+        "parameters": [
+          {
+            "name": "applyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "需要 attachment:approve"
+      }
+    },
+    "/api/tags": {
+      "get": {
+        "tags": [
+          "07 标签检索"
+        ],
+        "summary": "标签列表",
+        "operationId": "get_api_tags",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "07 标签检索"
+        ],
+        "summary": "新增标签",
+        "operationId": "post_api_tags",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "允许 tag:manage 或 article:add，便于作者写稿时现场新建",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "tagName": "人工智能"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tags/{tagId}": {
+      "delete": {
+        "tags": [
+          "07 标签检索"
+        ],
+        "summary": "删除标签",
+        "operationId": "delete_api_tags_tagId",
+        "parameters": [
+          {
+            "name": "tagId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "6"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "仅 tag:manage"
+      }
+    },
+    "/api/tags/cloud": {
+      "get": {
+        "tags": [
+          "07 标签检索"
+        ],
+        "summary": "标签云",
+        "operationId": "get_api_tags_cloud",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "按引用次数返回，前端据此调整字号"
+      }
+    },
+    "/api/search": {
+      "get": {
+        "tags": [
+          "07 标签检索"
+        ],
+        "summary": "内容检索",
+        "operationId": "get_api_search",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "竞赛"
+          },
+          {
+            "name": "tagId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "3"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "10"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "只检索已发布内容"
+      }
+    },
+    "/api/stats/overview": {
+      "get": {
+        "tags": [
+          "08 统计看板"
+        ],
+        "summary": "看板汇总",
+        "operationId": "get_api_stats_overview",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "八个数字：文章总数、已发布、审批中、评论、举报、附件、栏目、用户"
+      }
+    },
+    "/api/stats/category-distribution": {
+      "get": {
+        "tags": [
+          "08 统计看板"
+        ],
+        "summary": "栏目文章分布",
+        "operationId": "get_api_stats_category-distribution",
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stats/publish-trend": {
+      "get": {
+        "tags": [
+          "08 统计看板"
+        ],
+        "summary": "发布趋势",
+        "operationId": "get_api_stats_publish-trend",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "7"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "缺失日期由服务端补 0"
+      }
+    },
+    "/api/stats/top-viewed": {
+      "get": {
+        "tags": [
+          "08 统计看板"
+        ],
+        "summary": "阅读量排行",
+        "operationId": "get_api_stats_top-viewed",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "5"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/logs": {
+      "get": {
+        "tags": [
+          "09 操作日志"
+        ],
+        "summary": "日志分页",
+        "operationId": "get_api_logs",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "15"
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "admin"
+          },
+          {
+            "name": "username",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "admin"
+          },
+          {
+            "name": "startTime",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-01"
+          },
+          {
+            "name": "endTime",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-07"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "业务成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "message": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        },
+        "description": "时间只给日期时，结束时间按当天 23:59:59 处理"
+      }
+    }
+  }
+}

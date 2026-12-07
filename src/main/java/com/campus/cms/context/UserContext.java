@@ -3,14 +3,10 @@ package com.campus.cms.context;
 import com.campus.cms.entity.SysUser;
 
 /**
- * 当前登录用户上下文（公共模块）。
+ * 当前登录用户的线程上下文。
  *
- * <p>用 {@link ThreadLocal} 把当前请求的登录用户绑定到执行线程，
- * 这样 Service / Aspect 层不必层层传递 {@code HttpSession} 参数。
- *
- * <p><b>必须成对使用</b>：{@link #set} 之后一定要在请求结束时 {@link #clear}，
- * 否则线程池复用线程会导致上一个请求的用户信息泄漏到下一个请求
- * （即「串号」事故）。清理动作由 {@code UserContextInterceptor#afterCompletion} 负责。
+ * <p>登录拦截器把用户放进 ThreadLocal，业务层通过 getUserId() 直接取，
+ * 不必在方法参数里层层传递。请求结束由拦截器负责清理，避免线程复用时数据串台。
  */
 public final class UserContext {
 

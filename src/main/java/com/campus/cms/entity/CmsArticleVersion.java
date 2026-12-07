@@ -9,40 +9,42 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 文章版本快照表。
+ * 文章版本快照，对应表 cms_article_version。
  *
- * <p>对应数据表 {@code cms_article_version}。
+ * <p>每次保存文章写一条完整快照，回滚时把历史内容写回主表。
+ * 快照只记录内容字段，不记录状态：状态变化属于轨迹表的事。
+ * 版本序号在同一篇文章内递增，只增不减，回滚动作本身也会留一版。
  */
 @TableName("cms_article_version")
 public class CmsArticleVersion {
 
-    /** 版本ID */
+    /** 快照主键 */
     @TableId(value = "version_id", type = IdType.AUTO)
     private Long versionId;
 
-    /** 文章ID */
+    /** 所属文章 ID */
     private Long articleId;
 
-    /** 版本序号，从 1 递增 */
+    /** 版本序号，同一文章内递增 */
     private Integer versionNo;
 
-    /** 该版本标题快照 */
+    /** 该版本的标题 */
     private String title;
 
-    /** 该版本摘要快照 */
+    /** 该版本的摘要 */
     private String summary;
 
-    /** 该版本正文快照 */
+    /** 该版本的正文 */
     private String content;
 
-    /** 本次编辑人 */
+    /** 产生该版本的编辑人 */
     private Long editorId;
 
-    /** 保存时间 */
+    /** 快照生成时间 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
-    /** 编辑人账号（关联查询填充，非本表字段） */
+    /** 非表字段：编辑人账号，展示用 */
     @TableField(exist = false)
     private String editorName;
 

@@ -50,6 +50,13 @@ import javax.sql.DataSource;
                 // 切面必须放进 MVC 子容器才能代理 Controller，见 SpringMvcConfig
                 @ComponentScan.Filter(type = FilterType.REGEX, pattern = "com\\.campus\\.cms\\.aspect\\..*")
         })
+/**
+ * Spring 根容器配置。
+ *
+ * <p>负责数据源、事务管理器、MyBatis 的 SqlSessionFactory、Service 扫描。
+ * 这里不做 MVC 相关配置：视图解析与拦截器放在 SpringMvcConfig 的子容器里，
+ * 两个容器职责分开，避免 Service 被 MVC 的 Bean 污染。
+ */
 @PropertySource("classpath:jdbc.properties")
 @MapperScan("com.campus.cms.mapper")
 @EnableTransactionManagement

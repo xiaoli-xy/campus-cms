@@ -26,18 +26,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 操作日志切面（公共模块）。
+ * 操作日志切面。
  *
- * <p>拦截标注 {@code @OperationLog} 的方法，把「谁 / 什么时间 / 调了什么接口 /
- * 参数 / 耗时 / 成功失败」写入 {@code sys_operation_log}。
- *
- * <p>两个关键设计：
- * <ol>
- *   <li><b>日志写失败绝不能影响主流程</b>：整段落库包在 try-catch 里，
- *       只打 warn。否则审计系统本身会成为业务故障源。</li>
- *   <li><b>异常必须继续抛出</b>：记录完再 {@code throw}，
- *       不能吞掉异常，否则事务回滚和全局异常处理都会失效。</li>
- * </ol>
+ * <p>拦截标注 @OperationLog 的方法，记录操作人、描述、类方法、请求地址、IP、参数、
+ * 结果与耗时，写入 sys_operation_log。成功与失败都会记录，异常会先落日志再抛出去。
  */
 @Aspect
 @Component
@@ -57,6 +49,7 @@ public class OperationLogAspect {
 
     @Around("@annotation(operationLog)")
     public Object record(ProceedingJoinPoint pjp, OperationLog operationLog) throws Throwable {
+        // 记录开始时间，用于计算接口耗时
         long start = System.currentTimeMillis();
 
         SysOperationLog record = new SysOperationLog();

@@ -8,18 +8,10 @@ import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
- * 登录拦截器（公共模块）。
+ * 登录拦截器。
  *
- * <p>拦截两类请求，处理方式不同：
- * <ul>
- *   <li><b>接口</b>（{@code /api/**}）：返回 401 + 统一 JSON 结构，
- *       因为 Ajax 无法跟随 302 重定向，前端 common.js 收到 401 后自己跳登录页</li>
- *   <li><b>页面</b>（{@code /index}、{@code /category} 等）：302 重定向到登录页，
- *       这是浏览器地址栏访问，跟随重定向才符合预期</li>
- * </ul>
- *
- * <p>放行清单（登录页、登录/注册接口、静态资源）在
- * {@code SpringMvcConfig#addInterceptors} 里配置。
+ * <p>未登录时按请求类型区分处理：/api/** 返回 401 的 JSON，页面请求 302 跳登录页。
+ * 这样前端能统一按 code 判断，也不会把 JSON 返回给浏览器地址栏。
  */
 public class LoginInterceptor implements HandlerInterceptor {
 

@@ -3,18 +3,10 @@ package com.campus.cms.common;
 import java.io.Serializable;
 
 /**
- * 统一返回结构（公共模块）。
+ * 统一返回结构，所有 RESTful 接口都返回这个对象。
  *
- * <p>所有接口固定返回 {@code {code, message, data}} 三段：
- * <ul>
- *   <li>{@code code = 200} 成功，{@code data} 为业务数据</li>
- *   <li>{@code code = 400} 参数校验失败</li>
- *   <li>{@code code = 401} 未登录</li>
- *   <li>{@code code = 403} 权限不足</li>
- *   <li>{@code code = 404} 资源不存在</li>
- *   <li>{@code code = 500} 服务端异常</li>
- * </ul>
- * 前端只需判断 {@code code === 200}，不必解析 HTTP 状态码。
+ * <p>三个字段：code 业务状态码，message 给用户看的提示，data 实际数据。
+ * 前端只判断 code，不判断 HTTP 状态；401 由前端统一跳登录，其余情况弹 message。
  */
 public class Result<T> implements Serializable {
 

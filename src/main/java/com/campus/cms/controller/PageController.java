@@ -216,6 +216,7 @@ public class PageController {
         // 按权限过滤菜单：无权限的菜单项不进 HTML
         List<Map<String, Object>> menus = new ArrayList<>();
         for (String[] m : MENUS) {
+            // 菜单按权限过滤：没有权限的项不输出到 HTML，手输地址也会被重定向
             String need = m[3];
             if (need != null && !perms.contains(need)) {
                 continue;

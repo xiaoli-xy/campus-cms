@@ -20,7 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 栏目管理（乙·M4 栏目分类管理）。
+ * 栏目对外接口。
+ *
+ * <p>查询类接口对所有登录用户开放（写文章时需要选栏目），
+ * 写操作分别对应 category:add、category:edit、category:delete 三个权限码。
  */
 @RestController
 @RequestMapping("/api/categories")
@@ -78,7 +81,9 @@ public class CategoryController {
         return Result.ok("删除成功", null);
     }
 
-    /** 启用 / 停用切换 */
+    /**
+     * 启用 / 停用。停用父栏目会连同子孙一起停用。
+     */
     @PutMapping("/{categoryId}/status")
     @RequirePermission("category:edit")
     @OperationLog("切换栏目状态")

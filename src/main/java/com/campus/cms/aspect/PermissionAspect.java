@@ -18,20 +18,11 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * 接口权限切面（公共模块）。
+ * 接口权限切面。
  *
- * <p>拦截所有标注 {@code @RequirePermission} 的方法，
- * 按「当前用户 → 角色 → 权限」查库判断是否放行。
- *
- * <p><b>刻意不做 ADMIN 硬编码放行</b>：很多项目写
- * {@code if ("ADMIN".equals(roleCode)) return true;}，
- * 结果 {@code sys_permission} 表形同虚设，权限体系退化成"两个写死的角色"。
- * 这里让 ADMIN 的全部权限由数据保证（data.sql 里用
- * {@code INSERT ... SELECT} 一次性授予全部权限），
- * 代码里只认权限码，不认角色名。
- *
- * <p>执行顺序在日志切面之前（Order 更小），
- * 这样被拒绝的请求不会产生一条"成功"的操作日志。
+ * <p>拦截所有标注 @RequirePermission 的方法，按“用户 → 角色 → 权限码”查库判断。
+ * 权限码没有写死在切面里，给角色增删权限只改数据、不改代码。
+ * <p>注解的 value 是数组，拥有其中任意一个权限码即可通过。
  */
 @Aspect
 @Component
@@ -59,10 +50,12 @@ public class PermissionAspect {
             return pjp.proceed();
         }
 
+        // 权限码按“用户 → 角色 → 权限”查库，不把角色写死在代码里
         List<String> perms = userMapper.selectPermCodesByUserId(user.getUserId());
 
         // 注解支持写多个权限码：拥有其中任意一个即可通过
         boolean allowed = false;
+        // 注解支持多个权限码，命中任意一个即通过
         for (String need : needs) {
             if (perms != null && perms.contains(need)) {
                 allowed = true;

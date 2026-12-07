@@ -5,10 +5,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 分页结果（公共模块）。
+ * 分页结果的统一结构。
  *
- * <p>本项目不使用前端表格插件，分页由后端返回总页数与总条数、前端手写页码条，
- * 因此需要一次把 {@code total / page / size / pages} 都给前端。
+ * <p>五个字段是前端分页器的全部输入：records 当前页数据，total 总条数，
+ * page 当前页码，size 每页条数，pages 总页数。
+ * <p>pages 由服务端算好，避免前端各自计算导致边界不一致。
  */
 public class PageResult<T> implements Serializable {
 

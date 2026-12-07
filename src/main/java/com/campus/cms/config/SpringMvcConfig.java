@@ -38,6 +38,12 @@ import java.util.List;
         // 根容器里的切面代理不到子容器中的 Controller，权限注解会静默失效。
         "com.campus.cms.aspect"
 })
+/**
+ * Spring MVC 子容器配置。
+ *
+ * <p>负责视图解析器、静态资源放行、两个拦截器、文件上传解析器、全局异常处理。
+ * 拦截器顺序有要求：先写用户上下文再校验登录，因为登录拦截器要用到当前用户。
+ */
 public class SpringMvcConfig implements WebMvcConfigurer {
 
     /**

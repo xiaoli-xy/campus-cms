@@ -10,24 +10,25 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 用户表。
+ * 用户实体，对应表 sys_user。
  *
- * <p>对应数据表 {@code sys_user}。
+ * <p>密码不以明文保存：注册时生成随机盐，存 SHA-256(密码 + 盐)。
+ * 登录时用同一盐重算，并用 MessageDigest.isEqual 做常量时间比较，避免时序攻击。
  */
 @TableName("sys_user")
 public class SysUser {
 
-    /** 用户ID */
+    /** 用户主键 */
     @TableId(value = "user_id", type = IdType.AUTO)
     private Long userId;
 
-    /** 登录账号 */
+    /** 登录账号，唯一 */
     private String username;
 
-    /** 密码哈希：SHA-256(盐+明文)，不向前端暴露 */
+    /** 密码摘要，SHA-256(密码 + salt) */
     private String password;
 
-    /** 密码盐 */
+    /** 每个用户独立的随机盐 */
     private String salt;
 
     /** 真实姓名 */
@@ -39,7 +40,7 @@ public class SysUser {
     /** 头像地址 */
     private String avatar;
 
-    /** 状态：1启用 0禁用 */
+    /** 状态：1 正常 0 禁用 */
     private Integer status;
 
     /** 创建时间 */
@@ -50,11 +51,11 @@ public class SysUser {
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
-    /** 逻辑删除：0未删 1已删 */
+    /** 逻辑删除标记 */
     @TableLogic
     private Integer deleted;
 
-    /** 角色名称串（关联查询填充，非本表字段） */
+    /** 非表字段：角色编码列表，用户管理页展示用 */
     @TableField(exist = false)
     private String roles;
 

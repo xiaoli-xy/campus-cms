@@ -63,7 +63,10 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     /**
-     * 全量树。一次查库 + 内存递归组装，层级不限。
+     * 查询完整栏目树。
+     *
+     * <p>一次查出全部栏目后在内存里按 parentId 分组建树，避免逐层查库。
+     * 文章数按“本栏目加所有子孙”累加，否则父栏目会一直显示 0。
      */
     @Override
     public List<CmsCategory> tree() {
@@ -177,10 +180,12 @@ public class CategoryServiceImpl implements CategoryService {
             category.setStatus(1);
         }
         // 先给一个占位路径，拿到自增ID后再回填真实路径
+        // 先写占位路径：路径里要包含自己的 ID，而 ID 插入后才有
         category.setCatPath("/");
         categoryMapper.insert(category);
 
         String parentPath = parent == null ? "/" : parent.getCatPath();
+        // 拿到自增 ID 后回填真实路径，父路径 + 自己的 ID
         String path = parentPath + category.getCategoryId() + "/";
         if (path.length() > MAX_PATH_LENGTH) {
             throw new BusinessException("栏目层级过深");
@@ -192,6 +197,12 @@ public class CategoryServiceImpl implements CategoryService {
 
         return category.getCategoryId();
     }
+    /**
+     * 修改栏目。
+     *
+     * <p>改上级时做防环判断：新父栏目的路径不能以自己的路径开头。
+     * 父级变化后要重算整棵子树的路径；状态改为停用时级联子孙。
+     */
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -218,6 +229,7 @@ public class CategoryServiceImpl implements CategoryService {
                 throw new BusinessException("上级栏目不存在");
             }
             // 防环：新父级的路径不能以自己为前缀，否则会形成循环引用
+            // 防环：新父栏目的路径若以自己为前缀，说明它在本栏目的子树里
             if (newParent.getCatPath() != null
                     && newParent.getCatPath().startsWith(current.getCatPath())) {
                 throw new BusinessException("不能把栏目移动到自己的子栏目下，会形成循环引用");
@@ -239,6 +251,7 @@ public class CategoryServiceImpl implements CategoryService {
                 newParentPath = newParent.getCatPath();
             }
             String newPath = newParentPath + current.getCategoryId() + "/";
+            // 换了上级，整棵子树的路径都要跟着重算
             refreshSubtreePath(current.getCatPath(), newPath);
         }
     }
@@ -266,6 +279,9 @@ public class CategoryServiceImpl implements CategoryService {
             categoryMapper.updateById(patch);
         }
     }
+    /**
+     * 删除栏目。先查子栏目，再查文章，两者都为空才允许逻辑删除。
+     */
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -290,8 +306,12 @@ public class CategoryServiceImpl implements CategoryService {
         }
 
         // @TableLogic 自动转成 UPDATE ... SET deleted = 1
+        // @TableLogic 会把 delete 改写成 update ... set deleted = 1
         categoryMapper.deleteById(categoryId);
     }
+    /**
+     * 启用 / 停用切换。停用时级联子孙：否则投稿下拉里还能选到上级已停用的栏目。
+     */
 
     @Override
     @Transactional(rollbackFor = Exception.class)

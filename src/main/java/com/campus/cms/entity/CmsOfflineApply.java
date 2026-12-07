@@ -9,30 +9,31 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 文章下线申请表
+ * 下线申请实体，对应表 cms_offline_apply。
  *
- * <p>对应数据表 {@code cms_offline_apply}。
+ * <p>已发布内容需要撤下时，作者提交一张申请单，总编审批。
+ * 申请阶段文章状态不变，审批通过后才置为已下线，这样审批期间内容仍正常展示。
  */
 @TableName("cms_offline_apply")
 public class CmsOfflineApply {
 
-    /** 申请ID */
+    /** 申请单主键 */
     @TableId(value = "apply_id", type = IdType.AUTO)
     private Long applyId;
 
-    /** 文章ID */
+    /** 文章 ID */
     private Long articleId;
 
-    /** 申请人ID */
+    /** 申请人 ID */
     private Long applicantId;
 
-    /** 下线理由 */
+    /** 下线理由，不能为空 */
     private String reason;
 
-    /** 0待审批 1已通过 2已驳回 */
+    /** 状态：0 待审批 1 已通过 2 已驳回 */
     private Integer status;
 
-    /** 审批人ID（不得与申请人相同） */
+    /** 审批人 ID */
     private Long approverId;
 
     /** 审批意见 */
@@ -45,15 +46,15 @@ public class CmsOfflineApply {
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
-    /** 文章标题（关联查询填充，非本表字段） */
+    /** 非表字段：文章标题，列表展示用 */
     @TableField(exist = false)
     private String articleTitle;
 
-    /** 申请人账号（关联查询填充，非本表字段） */
+    /** 非表字段：申请人账号 */
     @TableField(exist = false)
     private String applicantName;
 
-    /** 审批人账号（关联查询填充，非本表字段） */
+    /** 非表字段：审批人账号 */
     @TableField(exist = false)
     private String approverName;
 

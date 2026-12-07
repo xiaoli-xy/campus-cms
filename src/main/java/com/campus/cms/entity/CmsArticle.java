@@ -12,76 +12,80 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 文章表。
+ * 文章实体，对应表 cms_article。
  *
- * <p>对应数据表 {@code cms_article}。
+ * <p>系统里所有对外发布的内容都是这个实体：通知、新闻、讲座预告、活动报道，
+ * 靠 categoryId 区分栏目，靠 status 区分生命周期阶段。
+ *
+ * <p>三处注解各自负责一件事：@TableLogic 让查询自动追加 deleted = 0；
+ * @Version 让更新自动带上版本条件；@TableField(fill) 让时间字段自动填充。
  */
 @TableName("cms_article")
 public class CmsArticle {
 
-    /** 文章ID */
+    /** 文章主键，自增 */
     @TableId(value = "article_id", type = IdType.AUTO)
     private Long articleId;
 
-    /** 标题 */
+    /** 标题，最长 200 字 */
     private String title;
 
-    /** 摘要 */
+    /** 摘要，列表页展示，最长 500 字 */
     private String summary;
 
-    /** 正文（HTML） */
+    /** 正文，允许 HTML，对应 MEDIUMTEXT */
     private String content;
 
-    /** 封面图地址 */
+    /** 封面图地址，可为空 */
     private String coverUrl;
 
-    /** 所属栏目ID */
+    /** 所属栏目 ID，外键指向 cms_category */
     private Long categoryId;
 
-    /** 作者ID（审批回避原则的依据） */
+    /** 作者 ID，外键指向 sys_user；数据权限与回避原则都依赖它 */
     private Long authorId;
 
-    /** 状态：0草稿 1待审核 2复审中 3已发布 4已驳回 5已下线 */
+    /** 状态：0 草稿 1 待审核 2 复审中 3 已发布 4 已驳回 5 已下线 */
     private Integer status;
 
-    /** 是否置顶：1是 0否 */
+    /** 是否置顶，由编辑决定 */
     private Integer isTop;
 
-    /** 浏览量 */
+    /** 浏览量，详情接口访问时由数据库原子自增 */
     private Integer viewCount;
 
-    /** 乐观锁版本号 */
+    /** 乐观锁版本号，更新时由 MyBatis-Plus 自动加一 */
     @Version
     private Integer version;
 
-    /** 发布时间 */
+    /** 发布时间，终审通过时写入 */
     private LocalDateTime publishTime;
 
-    /** 创建时间 */
+    /** 创建时间，插入时自动填充 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
-    /** 更新时间 */
+    /** 更新时间，更新时自动填充 */
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
-    /** 逻辑删除：0未删 1已删 */
+    /** 逻辑删除标记 */
     @TableLogic
     private Integer deleted;
 
-    /** 栏目名称（关联查询填充，非本表字段） */
+    /** 非表字段：关联查询带出的栏目名，仅用于展示 */
     @TableField(exist = false)
     private String categoryName;
 
-    /** 作者账号（关联查询填充，非本表字段） */
+    /** 非表字段：关联查询带出的作者账号 */
     @TableField(exist = false)
     private String authorName;
 
-    /** 标签名串（关联查询填充，非本表字段） */
+    /** 非表字段：GROUP_CONCAT 聚合出的标签名，逗号分隔 */
     @TableField(exist = false)
     private String tagNames;
 
-    /** 标签ID集合（提交表单用，非本表字段） */
+    /** 非表字段：详情接口回填的标签 ID 列表 */
     @TableField(exist = false)
     private List<Long> tagIds;
 

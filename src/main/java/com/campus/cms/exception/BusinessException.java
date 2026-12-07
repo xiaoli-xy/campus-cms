@@ -1,13 +1,10 @@
 package com.campus.cms.exception;
 
 /**
- * 业务异常（公共模块）。
+ * 业务异常。
  *
- * <p>凡是「用户操作不合规」而不是「系统坏了」的情况，都抛这个异常，
- * 由 {@link GlobalExceptionHandler} 统一转成 {@code {code, message, data}}。
- *
- * <p>继承 {@link RuntimeException} 是必须的：Spring 的 {@code @Transactional}
- * 默认只对 RuntimeException 回滚，用受检异常会导致事务不回滚。
+ * <p>携带业务状态码与中文提示，由全局异常处理器转换成 Result 返回。
+ * Service 层校验失败一律抛这个异常，而不是返回 null 或布尔值。
  */
 public class BusinessException extends RuntimeException {
 

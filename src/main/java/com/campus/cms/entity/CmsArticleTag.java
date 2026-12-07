@@ -9,24 +9,25 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 文章-标签关联表。
+ * 文章与标签的关联实体，对应表 cms_article_tag。
  *
- * <p>对应数据表 {@code cms_article_tag}。
+ * <p>多对多的中间表。绑定标签时先删掉这篇文章的旧关联再整体插入，
+ * 这样编辑页取消勾选某个标签也能正确同步。
  */
 @TableName("cms_article_tag")
 public class CmsArticleTag {
 
-    /** 主键 */
+    /** 关联主键 */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    /** 文章ID */
+    /** 文章 ID */
     private Long articleId;
 
-    /** 标签ID */
+    /** 标签 ID */
     private Long tagId;
 
-    /** 打标时间 */
+    /** 绑定时间 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 

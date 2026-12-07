@@ -9,24 +9,25 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 权限表。
+ * 权限点实体，对应表 sys_permission。
  *
- * <p>对应数据表 {@code sys_permission}。
+ * <p>共 19 个权限点，分菜单级与按钮级：菜单级决定侧边栏是否出现入口，
+ * 按钮级决定页面按钮是否渲染、接口是否放行。
  */
 @TableName("sys_permission")
 public class SysPermission {
 
-    /** 权限ID */
+    /** 权限主键 */
     @TableId(value = "perm_id", type = IdType.AUTO)
     private Long permId;
 
     /** 权限名称 */
     private String permName;
 
-    /** 权限编码，如 article:audit */
+    /** 权限码，如 article:edit */
     private String permCode;
 
-    /** 权限类型：MENU / BUTTON */
+    /** 类型：MENU 菜单级／BUTTON 按钮级 */
     private String permType;
 
     /** 创建时间 */

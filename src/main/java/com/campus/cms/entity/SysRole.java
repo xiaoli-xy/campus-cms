@@ -9,21 +9,22 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 角色表。
+ * 角色实体，对应表 sys_role。
  *
- * <p>对应数据表 {@code sys_role}。
+ * <p>系统固定四个角色：ADMIN、CHIEF、EDITOR、USER。
+ * 角色到权限的映射放在 sys_role_permission，调整权限不需要改代码。
  */
 @TableName("sys_role")
 public class SysRole {
 
-    /** 角色ID */
+    /** 角色主键 */
     @TableId(value = "role_id", type = IdType.AUTO)
     private Long roleId;
 
     /** 角色名称 */
     private String roleName;
 
-    /** 角色编码：ADMIN/EDITOR/CHIEF/USER */
+    /** 角色编码，权限判断都使用编码 */
     private String roleCode;
 
     /** 角色说明 */

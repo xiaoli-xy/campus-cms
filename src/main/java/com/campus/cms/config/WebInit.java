@@ -13,19 +13,11 @@ import java.io.InputStream;
 import java.util.Properties;
 
 /**
- * Web 应用启动入口：Servlet 3.0 注解方式，等价于 web.xml。
+ * Web 应用初始化，代替 web.xml。
  *
- * <p>Tomcat 9 启动时自动发现本类，按顺序执行：
- * <ol>
- *   <li>用 {@link SpringConfig} 建根容器（数据源 / MyBatis / 事务 / Service）</li>
- *   <li>用 {@link SpringMvcConfig} 建 MVC 子容器（Controller / JSON / 拦截器）</li>
- *   <li>把 DispatcherServlet 映射到 "/"</li>
- *   <li>挂 UTF-8 编码过滤器</li>
- *   <li>设置文件上传大小上限</li>
- * </ol>
- *
- * <p>整个工程刻意不引入 Spring Boot，所以没有 {@code main} 方法，
- * 必须部署到 Tomcat 9 运行（见 README）。
+ * <p>继承 AbstractAnnotationConfigDispatcherServletInitializer，
+ * 由容器启动时回调：注册 DispatcherServlet 的映射、根容器与子容器的配置类、
+ * 编码过滤器与 ContextLoaderListener。
  */
 public class WebInit extends AbstractAnnotationConfigDispatcherServletInitializer {
 

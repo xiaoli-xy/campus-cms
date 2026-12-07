@@ -35,7 +35,9 @@ public class UserController {
     @Autowired
     private SysRoleMapper roleMapper;
 
-    /** 用户分页列表 */
+    /**
+     * 用户分页查询，支持按账号或姓名模糊搜索。
+     */
     @GetMapping("/page")
     @RequirePermission("user:manage")
     public Result<PageResult<SysUser>> page(

@@ -20,10 +20,10 @@ import javax.validation.ConstraintViolationException;
 import java.util.stream.Collectors;
 
 /**
- * 全局统一异常处理（公共模块）。
+ * 全局异常处理。
  *
- * <p>所有异常都收敛成 {@code {code, message, data}}，前端只看 code。
- * <p>原则：给用户看的提示要具体，暴露给前端的堆栈要为零。
+ * <p>把业务异常、权限异常、参数异常统一转换成 Result，并设置对应的 HTTP 状态码。
+ * 未预料的异常记日志后返回 500，不把堆栈暴露给前端。
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {

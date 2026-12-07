@@ -9,24 +9,24 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 角色-权限关联表。
+ * 角色与权限的关联实体，对应表 sys_role_permission。
  *
- * <p>对应数据表 {@code sys_role_permission}。
+ * <p>给角色增删权限只改这张表，权限切面每次按库查询，不需要改代码。
  */
 @TableName("sys_role_permission")
 public class SysRolePermission {
 
-    /** 主键 */
+    /** 关联主键 */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    /** 角色ID */
+    /** 角色 ID */
     private Long roleId;
 
-    /** 权限ID */
+    /** 权限 ID */
     private Long permId;
 
-    /** 授权时间 */
+    /** 分配时间 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 

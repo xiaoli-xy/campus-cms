@@ -25,7 +25,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 文章内容管理（甲·M1）。
+ * 文章对外接口。
+ *
+ * <p>只做参数绑定与结果封装，业务规则全在 ArticleService 里。
+ * <p>写操作都带 @RequirePermission 与 @OperationLog：前者控制能不能调，
+ * 后者把这次调用记进操作日志。
  */
 @RestController
 @RequestMapping("/api/articles")
@@ -79,7 +83,9 @@ public class ArticleController {
         return Result.ok(articleService.detail(articleId, false));
     }
 
-    /** 新增文章（草稿） */
+    /**
+     * 新增文章。保存后状态是草稿，发布还要走提交审核与两级审批。
+     */
     @PostMapping
     @RequirePermission("article:add")
     @OperationLog("新增文章")
@@ -138,13 +144,17 @@ public class ArticleController {
         return Result.ok("已删除", null);
     }
 
-    /** 历史版本列表 */
+    /**
+     * 版本历史列表，按版本号从大到小排列。
+     */
     @GetMapping("/{articleId}/versions")
     public Result<List<CmsArticleVersion>> versions(@PathVariable Long articleId) {
         return Result.ok(articleService.versions(articleId));
     }
 
-    /** 回滚到指定版本 */
+    /**
+     * 回滚到指定版本。回滚会生成新的一版，历史不会被删除。
+     */
     @PutMapping("/{articleId}/rollback/{versionNo}")
     @RequirePermission("article:edit")
     @OperationLog("回滚文章版本")
@@ -159,7 +169,9 @@ public class ArticleController {
         return Result.ok(auditService.flows(articleId));
     }
 
-    /** 提交下线申请 */
+    /**
+     * 申请下线。已发布内容需要撤下时提交理由，等总编审批后才真正下线。
+     */
     @PostMapping("/{articleId}/offline-apply")
     @OperationLog("申请下线")
     public Result<Long> applyOffline(@PathVariable Long articleId, @RequestBody Map<String, String> body) {

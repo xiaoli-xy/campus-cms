@@ -75,6 +75,12 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Autowired
     private TagService tagService;
+    /**
+     * 多条件分页查询。
+     *
+     * <p>排序字段先过白名单，非法值直接丢弃，不拼进 SQL。
+     * <p>需要“含子栏目”时把栏目条件换成物化路径前缀匹配，一条 SQL 覆盖整棵子树。
+     */
 
     @Override
     public PageResult<CmsArticle> page(int page, int size, String keyword,
@@ -86,6 +92,7 @@ public class ArticleServiceImpl implements ArticleService {
 
         // 白名单校验，非法值直接丢弃，不拼进 SQL。
         // 注意必须先判 null：List.of(...) 生成的不可变列表在 contains(null) 时会抛 NPE
+        // 排序字段先过白名单；必须先判 null，List.of 的集合 contains(null) 会抛 NPE
         String safeSort = (sortField != null && SORTABLE.contains(sortField)) ? sortField : null;
         int offset = (safePage - 1) * safeSize;
 
@@ -108,6 +115,12 @@ public class ArticleServiceImpl implements ArticleService {
         long pages = (total + safeSize - 1) / safeSize;
         return new PageResult<>(records, total, safePage, safeSize, pages);
     }
+    /**
+     * 文章详情。
+     *
+     * <p>顺带补齐栏目名、作者名、标签 ID。是否累加浏览量由调用方决定：
+     * 详情按钮传 true，编辑页与审批页传 false，避免改稿把浏览量刷高。
+     */
 
     @Override
     public CmsArticle detail(Long articleId, boolean countView) {
@@ -133,12 +146,19 @@ public class ArticleServiceImpl implements ArticleService {
         // 两个条件都满足才计数：
         //   ① 调用方要求计数（编辑页 / 审核页取数不计数）
         //   ② 文章已发布（草稿、待审核被反复打开不应算作浏览）
+        // 两个条件同时满足才计数：调用方要求计数，且文章已发布
         if (countView && ArticleStatus.PUBLISHED == article.getStatus()) {
             articleMapper.increaseViewCount(articleId);
             article.setViewCount((article.getViewCount() == null ? 0 : article.getViewCount()) + 1);
         }
         return article;
     }
+    /**
+     * 新增文章。
+     *
+     * <p>强制把状态置为草稿，作者与创建人取当前登录用户，
+     * 然后写一条状态轨迹并生成第一份版本快照。
+     */
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -174,6 +194,12 @@ public class ArticleServiceImpl implements ArticleService {
         }
         return article.getArticleId();
     }
+    /**
+     * 修改文章。
+     *
+     * <p>三层校验：数据权限（只能改自己的）、审批中禁止修改、乐观锁版本是否过期。
+     * 版本过期说明别人已经改过，返回 409 让前端提示刷新。
+     */
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -208,6 +234,9 @@ public class ArticleServiceImpl implements ArticleService {
             tagService.bindTags(article.getArticleId(), article.getTagIds());
         }
     }
+    /**
+     * 删除文章。审批中的文章不允许删除，其余走逻辑删除。
+     */
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -222,6 +251,12 @@ public class ArticleServiceImpl implements ArticleService {
         }
         articleMapper.deleteById(articleId);
     }
+    /**
+     * 批量提交审核。
+     *
+     * <p>逐篇校验：数据权限、当前状态是否可提交。通过后改状态、写轨迹、创建初审任务。
+     * 任一篇文章不满足条件就整体回滚，避免出现一半提交一半没提交。
+     */
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -246,10 +281,15 @@ public class ArticleServiceImpl implements ArticleService {
             patch.setStatus(ArticleStatus.PENDING);
             articleMapper.updateById(patch);
 
+            // 每次状态变化都写一条轨迹，详情页的时间线就是查这张表
             writeFlow(id, article.getStatus(), ArticleStatus.PENDING, operatorId, "提交审核");
+            // 文章模块只负责建任务，审批由审核模块处理，两边通过任务表衔接
             auditService.createFirstTask(id, UserContext.getUsername());
         }
     }
+    /**
+     * 批量下架。只有已发布的文章能下架，其余状态直接拒绝并说明原因。
+     */
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -414,6 +454,9 @@ public class ArticleServiceImpl implements ArticleService {
         }
         throw new BusinessException(403, "只能操作自己提交的文章");
     }
+    /**
+     * 参数校验：标题、正文必填，标题长度与栏目是否存在都要检查。
+     */
 
     private void validate(CmsArticle article) {
         if (!StringUtils.hasText(article.getTitle())) {
@@ -448,6 +491,9 @@ public class ArticleServiceImpl implements ArticleService {
         version.setEditorId(editorId);
         versionMapper.insert(version);
     }
+    /**
+     * 写状态轨迹，记录从哪个状态变到哪个状态、谁操作的、备注是什么。
+     */
 
     private void writeFlow(Long articleId, Integer fromStatus, Integer toStatus,
                            Long operatorId, String remark) {

@@ -1,9 +1,7 @@
 package com.campus.cms.exception;
 
 /**
- * 权限不足异常（公共模块）。
- *
- * <p>由 {@code PermissionAspect} 在校验失败时抛出，全局异常处理转成 403。
+ * 权限不足异常，由权限切面抛出，全局处理器把它转成 403。
  */
 public class PermissionDeniedException extends RuntimeException {
 

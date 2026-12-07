@@ -21,7 +21,10 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * 用户与登录服务实现（公共模块）。
+ * 用户与权限服务实现。
+ *
+ * <p>三件事：注册时加盐哈希密码；登录时校验并返回用户；按用户查权限码集合。
+ * 权限码集合同时被权限切面和页面菜单使用，保证两者判断一致。
  */
 @Service
 public class UserServiceImpl implements UserService {
@@ -34,6 +37,9 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private SysUserRoleMapper userRoleMapper;
+    /**
+     * 登录校验。用同一盐重算摘要，MessageDigest.isEqual 做常量时间比较，避免时序攻击。
+     */
 
     @Override
     public SysUser login(String username, String password) {
@@ -78,6 +84,7 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException("账号已被占用");
         }
 
+        // 每个用户生成独立随机盐，避免相同密码产生相同摘要
         String salt = PasswordUtils.generateSalt();
 
         SysUser user = new SysUser();
@@ -133,6 +140,9 @@ public class UserServiceImpl implements UserService {
         return new PageResult<>(result.getRecords(), result.getTotal(),
                 result.getCurrent(), result.getSize(), result.getPages());
     }
+    /**
+     * 分配角色。先删除该用户已有的角色关联再插入新的，保持单角色。
+     */
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -151,6 +161,9 @@ public class UserServiceImpl implements UserService {
         link.setRoleId(roleId);
         userRoleMapper.insert(link);
     }
+    /**
+     * 查询用户的全部权限码，供权限切面与菜单渲染使用。
+     */
 
     @Override
     public List<String> permCodes(Long userId) {

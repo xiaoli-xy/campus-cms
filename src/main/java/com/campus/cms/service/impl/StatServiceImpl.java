@@ -29,10 +29,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 统计看板实现（公共模块）。
+ * 统计看板实现。
  *
- * <p>所有计数都用「一次聚合查询」而不是「循环里逐个 count」，
- * 否则看板打开一次就要发几十条 SQL。
+ * <p>所有计数都用一次聚合查询完成：文章各状态一次 GROUP BY，
+ * 栏目分布一次 GROUP BY，其余用 count。避免页面打开时发几十条 SQL。
  */
 @Service
 public class StatServiceImpl implements StatService {
@@ -57,6 +57,12 @@ public class StatServiceImpl implements StatService {
 
     @Autowired
     private CmsAuditTaskMapper taskMapper;
+    /**
+     * 看板汇总数字。
+     *
+     * <p>文章各状态用一次 GROUP BY 拿到全部计数，再在内存里拆成各个指标；
+     * 评论、举报、附件、栏目、用户各查一次 count；我的待办按当前用户查。
+     */
 
     @Override
     public Map<String, Object> overview() {
@@ -68,6 +74,7 @@ public class StatServiceImpl implements StatService {
         long reviewing = 0;
         long published = 0;
         Map<Integer, Long> statusCount = new HashMap<>();
+        // 一次 GROUP BY 拿到全部状态的计数，避免为每个状态各查一次
         for (Map<String, Object> row : articleMapper.countGroupByStatus()) {
             Object s = row.get("status");
             Object c = row.get("cnt");
@@ -109,6 +116,9 @@ public class StatServiceImpl implements StatService {
 
         return data;
     }
+    /**
+     * 栏目文章分布。先一次查出栏目到文章数的映射，再补上栏目名，没有文章的栏目补 0。
+     */
 
     @Override
     public List<Map<String, Object>> categoryDistribution() {
@@ -134,6 +144,9 @@ public class StatServiceImpl implements StatService {
         }
         return result;
     }
+    /**
+     * 阅读量排行。只统计已发布文章，按浏览量倒序取前 N 条。
+     */
 
     @Override
     public List<Map<String, Object>> topViewed(int limit) {

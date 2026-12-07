@@ -13,7 +13,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 首页统计看板（公共模块）。
+ * 首页统计接口。
+ *
+ * <p>四组数据：汇总数字、栏目分布、发布趋势、阅读量排行。
+ * 前三个用一次聚合查询完成，避免页面打开时发几十条 SQL。
  */
 @RestController
 @RequestMapping("/api/stats")
@@ -34,13 +37,17 @@ public class StatController {
         return Result.ok(statService.categoryDistribution());
     }
 
-    /** 阅读量排行（首页图表用） */
+    /**
+     * 阅读量排行，取已发布文章按浏览量倒序的前 N 条。
+     */
     @GetMapping("/top-viewed")
     public Result<List<Map<String, Object>>> topViewed(
             @RequestParam(defaultValue = "5") int limit) {
         return Result.ok(statService.topViewed(limit));
     }
-    /** 近 N 天发布趋势（首页折线 / 柱状图用） */
+    /**
+     * 近 N 天的发布量，按日期聚合，缺失的日期由 Service 补 0。
+     */
     @GetMapping("/publish-trend")
     public Result<List<Map<String, Object>>> publishTrend(
             @RequestParam(defaultValue = "7") int days) {

@@ -9,36 +9,37 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 文章状态流转轨迹表
+ * 文章状态轨迹，对应表 cms_article_flow。
  *
- * <p>对应数据表 {@code cms_article_flow}。
+ * <p>每次状态变化写一条记录，详情页的时间线就是查这张表。
+ * fromStatus 允许为空，表示文章刚创建、还没有上一个状态。
  */
 @TableName("cms_article_flow")
 public class CmsArticleFlow {
 
-    /** 轨迹ID */
+    /** 轨迹主键 */
     @TableId(value = "flow_id", type = IdType.AUTO)
     private Long flowId;
 
-    /** 文章ID */
+    /** 所属文章 ID */
     private Long articleId;
 
-    /** 变更前状态；null 表示首次创建 */
+    /** 变化前状态，新建时为空 */
     private Integer fromStatus;
 
-    /** 变更后状态 */
+    /** 变化后状态 */
     private Integer toStatus;
 
-    /** 操作人ID */
+    /** 操作人 ID */
     private Long operatorId;
 
-    /** 操作人账号快照 */
+    /** 非表字段：操作人账号，展示用 */
     private String operatorName;
 
-    /** 备注 */
+    /** 备注，如“提交审核”“终审通过，发布” */
     private String remark;
 
-    /** 变更时间 */
+    /** 发生时间 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 

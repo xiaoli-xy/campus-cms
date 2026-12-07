@@ -11,33 +11,35 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 栏目表（多级树，cat_path 为物化路径）。
+ * 栏目实体，对应表 cms_category。
  *
- * <p>对应数据表 {@code cms_category}。
+ * <p>栏目是不限层级的树。parentId 负责维护父子关系与建树，
+ * catPath 冗余存从根到自己的完整路径，用来一条 SQL 查整棵子树，
+ * 也用来判断“是否把栏目挪到了自己的子孙下面”。
  */
 @TableName("cms_category")
 public class CmsCategory {
 
-    /** 栏目ID */
+    /** 栏目主键，自增；回填路径时要用到它 */
     @TableId(value = "category_id", type = IdType.AUTO)
     private Long categoryId;
 
-    /** 栏目名称 */
+    /** 栏目名称，最长 50 字，允许同级重名 */
     private String categoryName;
 
-    /** 父栏目ID；null 表示顶级 */
+    /** 父栏目 ID，NULL 表示顶级 */
     private Long parentId;
 
-    /** 物化路径，如 /1/7/ */
+    /** 物化路径，如 /1/7/19/ */
     private String catPath;
 
-    /** 同级排序号 */
+    /** 同级排序号，升序，新增时取同级最大值加 10 */
     private Integer sortNo;
 
-    /** 状态：1启用 0停用 */
+    /** 状态：1 启用 0 停用，停用父栏目会级联子孙 */
     private Integer status;
 
-    /** 栏目简介 */
+    /** 栏目简介，最长 200 字 */
     private String description;
 
     /** 创建时间 */
@@ -48,15 +50,15 @@ public class CmsCategory {
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
-    /** 逻辑删除：0未删 1已删 */
+    /** 逻辑删除标记 */
     @TableLogic
     private Integer deleted;
 
-    /** 子栏目（组装树形时填充，非本表字段） */
+    /** 非表字段：子栏目列表，建树时填充 */
     @TableField(exist = false)
     private List<CmsCategory> children;
 
-    /** 该栏目下文章数（聚合统计填充，非本表字段） */
+    /** 非表字段：本栏目及所有子孙的文章数合计 */
     @TableField(exist = false)
     private Long articleCount;
 

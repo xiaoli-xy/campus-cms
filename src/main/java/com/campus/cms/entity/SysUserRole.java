@@ -9,24 +9,24 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
 
 /**
- * 用户-角色关联表。
+ * 用户与角色的关联实体，对应表 sys_user_role。
  *
- * <p>对应数据表 {@code sys_user_role}。
+ * <p>本项目是单角色模型：一个用户挂一个角色，分配新角色时替换旧记录。
  */
 @TableName("sys_user_role")
 public class SysUserRole {
 
-    /** 主键 */
+    /** 关联主键 */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    /** 用户ID */
+    /** 用户 ID */
     private Long userId;
 
-    /** 角色ID */
+    /** 角色 ID */
     private Long roleId;
 
-    /** 授权时间 */
+    /** 分配时间 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
