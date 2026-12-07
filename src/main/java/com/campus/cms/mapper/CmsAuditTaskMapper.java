@@ -22,10 +22,10 @@ public interface CmsAuditTaskMapper extends BaseMapper<CmsAuditTask> {
      * <p>用 SQL 的 EXISTS 关联角色表判断，而不是在 Java 里查一次用户角色再过滤，
      * 避免把全部待办捞到内存再筛。
      */
-    List<CmsAuditTask> selectMyTasks(@Param("userId") Long userId);
+    List<CmsAuditTask> selectMyTasks(@Param("userId") Long userId, @Param("roleFilter") String roleFilter);
 
     /**
      * 我的待办数量（首页红点用）。
      */
-    long countMyTasks(@Param("userId") Long userId);
+    long countMyTasks(@Param("userId") Long userId, @Param("roleFilter") String roleFilter);
 }

@@ -11,6 +11,8 @@
     var isEdit = !!articleId;
     var currentVersion = null;
     var currentStatus = null;
+    var catPicker = null;
+    var pendingCategoryId = null;
     var allTags = [];
 
     App.init().then(function () {
@@ -32,7 +34,7 @@
             + '  <div class="form-row">'
             + '    <div class="field" style="flex:1 1 60%"><label>标题 *</label>'
             + '      <input id="fTitle" type="text" maxlength="200" placeholder="请输入文章标题"></div>'
-            + '    <div class="field"><label>所属栏目 *</label><select id="fCategory"></select></div>'
+            + '    <div class="field"><label>所属栏目 *</label><div id="catPicker"></div></div>'
             + '    <div class="field"><label>置顶</label>'
             + '      <select id="fTop"><option value="0">不置顶</option><option value="1">置顶</option></select></div>'
             + '  </div>'
@@ -60,20 +62,15 @@
     }).catch(function () { });
 
     function loadCategories() {
-        // 用树形接口，把多级栏目按缩进展示，长列表里也能看出层级
+        // 折叠树选择：点箭头逐级展开，点栏目名选中；停用的栏目置灰不可选
         App.get('/categories/tree').then(function (tree) {
-            var options = '<option value="">请选择栏目</option>';
-            (function walk(nodes, depth) {
-                (nodes || []).forEach(function (c) {
-                    var prefix = new Array(depth + 1).join('　') + (depth > 0 ? '└ ' : '');
-                    if (c.status === 1) {
-                        options += '<option value="' + c.categoryId + '">'
-                            + prefix + App.escape(c.categoryName) + '</option>';
-                    }
-                    walk(c.children, depth + 1);
-                });
-            })(tree, 0);
-            $('#fCategory').html(options);
+            catPicker = App.treeSelect($('#catPicker'), {
+                tree: tree || [],
+                selectedId: pendingCategoryId,
+                placeholder: '请选择栏目',
+                enabledOnly: true
+            });
+            pendingCategoryId = null;
         });
     }
 
@@ -152,7 +149,13 @@
             currentVersion = a.version;
             currentStatus = a.status;
             $('#fTitle').val(a.title);
-            $('#fCategory').val(String(a.categoryId));
+            pendingCategoryId = a.categoryId;
+            if (catPicker) {
+                catPicker.set(a.categoryId);
+            } else {
+                // 树还没加载完：先记下来，loadCategories 里再回填
+                pendingCategoryId = a.categoryId;
+            }
             $('#fTop').val(String(a.isTop === 1 ? 1 : 0));
             $('#fSummary').val(a.summary || '');
             $('#fContent').val(a.content || '');
@@ -171,7 +174,7 @@
 
     function save() {
         var title = $.trim($('#fTitle').val());
-        var categoryId = $('#fCategory').val();
+        var categoryId = catPicker ? catPicker.get() : null;
         var content = $.trim($('#fContent').val());
 
         if (!title) { App.err({message: '标题不能为空'}); return; }

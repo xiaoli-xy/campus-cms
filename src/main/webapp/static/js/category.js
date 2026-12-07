@@ -14,6 +14,7 @@
     var expanded = {};        // categoryId -> 是否展开（false 表示折叠）
     var dialogMode = null;    // 'create' | 'edit'
     var editingId = null;
+    var parentPicker = null;
 
     App.init().then(function () {
         App.bindShell();
@@ -217,27 +218,20 @@
     // 弹窗
     // ================================================================
 
-    /** 上级栏目下拉：用缩进 + └ 表示层级；编辑时排除自己与自己的子孙 */
-    function parentOptions(excludeId) {
-        var rows = flatten(treeData, 0);
-        var options = '<option value="">（顶级栏目）</option>';
-        rows.forEach(function (item) {
-            var c = item.node;
-            if (excludeId && (String(c.categoryId) === String(excludeId) || isDescendantOf(c, excludeId))) {
-                return;
-            }
-            var prefix = new Array(item.depth + 1).join('　') + (item.depth > 0 ? '└ ' : '');
-            options += '<option value="' + c.categoryId + '">' + prefix + App.escape(c.categoryName) + '</option>';
-        });
-        return options;
-    }
-
-    function isDescendantOf(node, ancestorId) {
-        var ancestor = findNode(treeData, ancestorId);
-        if (!ancestor || !ancestor.catPath || !node.catPath) {
-            return false;
+    /** 返回某栏目自己 + 所有子孙的 id：编辑时这些都不能选作上级（否则形成环） */
+    function subtreeIds(rootId) {
+        var root = findNode(treeData, rootId);
+        if (!root) {
+            return [];
         }
-        return node.catPath !== ancestor.catPath && node.catPath.indexOf(ancestor.catPath) === 0;
+        var ids = [];
+        (function walk(nodes) {
+            (nodes || []).forEach(function (n) {
+                ids.push(String(n.categoryId));
+                walk(n.children);
+            });
+        })([root]);
+        return ids;
     }
 
     function openDialog(mode, id, presetParentId) {
@@ -254,7 +248,7 @@
             + '</div>'
             + '<div class="form-row">'
             + '  <div class="field full"><label>上级栏目</label>'
-            + '    <select id="dParent">' + parentOptions(id) + '</select></div>'
+            + '    <div id="dParent"></div></div>'
             + '</div>'
             + '<div class="form-row">'
             + '  <div class="field full"><label>栏目简介</label>'
@@ -262,12 +256,18 @@
             + '</div>'
         );
 
+        // 上级栏目用折叠树选择：点箭头展开下一级，点名字选中
+        parentPicker = App.treeSelect($('#dParent'), {
+            tree: treeData,
+            selectedId: node ? node.parentId : presetParentId,
+            allowEmpty: true,
+            emptyLabel: '（顶级栏目）',
+            disabledIds: id ? subtreeIds(id) : []
+        });
+
         if (node) {
             $('#dName').val(node.categoryName);
-            $('#dParent').val(node.parentId === null ? '' : String(node.parentId));
             $('#dDesc').val(node.description || '');
-        } else if (presetParentId != null) {
-            $('#dParent').val(String(presetParentId));
         }
 
         $('#dlg, #dlgMask').addClass('show');
@@ -286,10 +286,10 @@
             App.err({message: '栏目名称不能为空'});
             return;
         }
-        var parentVal = $('#dParent').val();
+        var parentVal = parentPicker ? parentPicker.get() : null;
         var payload = {
             categoryName: name,
-            parentId: parentVal === '' ? null : Number(parentVal),
+            parentId: parentVal === null || parentVal === '' ? null : Number(parentVal),
             description: $.trim($('#dDesc').val())
         };
 

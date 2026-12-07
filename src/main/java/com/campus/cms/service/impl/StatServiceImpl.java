@@ -105,7 +105,7 @@ public class StatServiceImpl implements StatService {
         data.put("userTotal", userMapper.selectCount(new LambdaQueryWrapper<SysUser>()));
 
         Long userId = UserContext.getUserId();
-        data.put("myPendingTasks", userId == null ? 0L : taskMapper.countMyTasks(userId));
+        data.put("myPendingTasks", userId == null ? 0L : taskMapper.countMyTasks(userId, roleFilterFor(userId)));
 
         return data;
     }
@@ -180,5 +180,17 @@ public class StatServiceImpl implements StatService {
             result.add(item);
         }
         return result;
+    }
+
+    /** 与待办列表保持一致的过滤：ADMIN 不限节点角色 */
+    private String roleFilterFor(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        java.util.List<String> roles = userMapper.selectRoleCodesByUserId(userId);
+        if (roles != null && roles.contains("ADMIN")) {
+            return null;
+        }
+        return roles == null || roles.isEmpty() ? null : roles.get(0);
     }
 }

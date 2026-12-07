@@ -1168,3 +1168,107 @@ tr.article-leaf .leaf-link:hover {
 .cloud-add:hover {
     background: #f2efe6;
 }
+/* ---------------- 折叠树选择器 ---------------- */
+.ts {
+    position: relative;
+}
+
+.ts-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--sans);
+}
+
+.ts-trigger:hover {
+    border-color: var(--brand);
+}
+
+.ts-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ts-caret {
+    color: var(--ink-3);
+    font-size: 10px;
+    flex-shrink: 0;
+}
+
+.ts-panel {
+    position: absolute;
+    z-index: 70;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    max-height: 260px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    box-shadow: 0 8px 24px rgba(30, 28, 25, .12);
+    padding: 4px 0;
+}
+
+.ts-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px 5px 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ts-row:hover {
+    background: #f7f4ee;
+    color: var(--ink);
+}
+
+.ts-row.selected {
+    background: #eef2ef;
+    color: var(--brand);
+    font-weight: 600;
+}
+
+.ts-row.disabled {
+    color: #c2bbad;
+    cursor: not-allowed;
+}
+
+.ts-row.disabled:hover {
+    background: transparent;
+}
+
+.ts-toggle {
+    width: 16px;
+    text-align: center;
+    font-size: 10px;
+    color: var(--ink-3);
+    flex-shrink: 0;
+}
+
+.ts-toggle-empty {
+    display: inline-block;
+}
+
+.ts-children {
+    padding-left: 14px;
+}
+
+.ts-empty {
+    font-style: italic;
+    color: var(--ink-3);
+}

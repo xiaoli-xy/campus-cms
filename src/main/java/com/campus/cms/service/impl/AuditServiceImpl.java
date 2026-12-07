@@ -82,12 +82,29 @@ public class AuditServiceImpl implements AuditService {
 
     @Override
     public List<CmsAuditTask> myTasks(Long userId) {
-        return taskMapper.selectMyTasks(userId);
+        return taskMapper.selectMyTasks(userId, roleFilterFor(userId));
     }
 
     @Override
     public long myTaskCount(Long userId) {
-        return taskMapper.countMyTasks(userId);
+        return taskMapper.countMyTasks(userId, roleFilterFor(userId));
+    }
+
+    /**
+     * 待办列表的角色过滤条件。
+     *
+     * <p>普通角色只看到分配给自己角色的任务；超级管理员（ADMIN）返回 null，
+     * 表示不限节点角色——否则管理员登录后待办永远是空的，因为它既不是 EDITOR 也不是 CHIEF。
+     */
+    private String roleFilterFor(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        List<String> roles = userMapper.selectRoleCodesByUserId(userId);
+        if (roles != null && roles.contains("ADMIN")) {
+            return null;
+        }
+        return roles == null || roles.isEmpty() ? null : roles.get(0);
     }
 
     @Override

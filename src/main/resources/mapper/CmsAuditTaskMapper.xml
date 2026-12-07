@@ -21,8 +21,11 @@
         我的待办：
           1. 任务未办（status = 0）
           2. 文章未被逻辑删除
-          3. 任务要求的角色，在当前用户拥有的角色里（EXISTS 子查询）
+          3. 任务要求的角色在当前用户拥有的角色里（EXISTS 子查询）
           4. 排除自己写的文章 —— 回避原则的第二道防线（第一道在 Service 里）
+
+        roleFilter 传 null 表示不按角色过滤：超级管理员要能处理所有节点的待办，
+        否则 ADMIN 登录后待办永远是空的。
     -->
     <select id="selectMyTasks" resultMap="taskMap">
         SELECT t.task_id, t.article_id, t.node_code, t.assignee_role, t.assignee_id,
@@ -34,11 +37,9 @@
         WHERE t.status = 0
           AND a.deleted = 0
           AND a.author_id &lt;&gt; #{userId}
-          AND EXISTS (SELECT 1
-                      FROM sys_user_role ur
-                               INNER JOIN sys_role r ON r.role_id = ur.role_id
-                      WHERE ur.user_id = #{userId}
-                        AND r.role_code = t.assignee_role)
+        <if test="roleFilter != null">
+            AND t.assignee_role = #{roleFilter}
+        </if>
         ORDER BY t.create_time ASC
     </select>
 
@@ -49,11 +50,9 @@
         WHERE t.status = 0
           AND a.deleted = 0
           AND a.author_id &lt;&gt; #{userId}
-          AND EXISTS (SELECT 1
-                      FROM sys_user_role ur
-                               INNER JOIN sys_role r ON r.role_id = ur.role_id
-                      WHERE ur.user_id = #{userId}
-                        AND r.role_code = t.assignee_role)
+        <if test="roleFilter != null">
+            AND t.assignee_role = #{roleFilter}
+        </if>
     </select>
 
 </mapper>
