@@ -82,7 +82,8 @@ public class PageController {
 
     /** 登录页 */
     @GetMapping("/login")
-    public String login() {
+    public String login(Model model) {
+        model.addAttribute("buildVersion", com.campus.cms.common.BuildInfo.VERSION);
         return "login";
     }
 
@@ -228,6 +229,8 @@ public class PageController {
         }
 
         model.addAttribute("menus", menus);
+        // 静态资源版本号：每次重启都会变，避免前端代码改了浏览器还在用旧缓存
+        model.addAttribute("buildVersion", com.campus.cms.common.BuildInfo.VERSION);
         model.addAttribute("activeKey", activeKey);
         model.addAttribute("pageTitle", title);
         model.addAttribute("pageDesc", desc);

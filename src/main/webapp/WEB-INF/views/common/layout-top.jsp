@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${pageTitle} · 校园资讯内容管理系统</title>
-    <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/app.css?v=${buildVersion}">
 </head>
 <body>
 

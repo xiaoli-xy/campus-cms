@@ -9,11 +9,11 @@
     </main>
 </div>
 
-<script src="${ctx}/static/lib/jquery3.7.1.js"></script>
-<script src="${ctx}/static/lib/sweetalert2/sweetalert2.all.min.js"></script>
-<script src="${ctx}/static/js/common.js"></script>
+<script src="${ctx}/static/lib/jquery3.7.1.js?v=${buildVersion}"></script>
+<script src="${ctx}/static/lib/sweetalert2/sweetalert2.all.min.js?v=${buildVersion}"></script>
+<script src="${ctx}/static/js/common.js?v=${buildVersion}"></script>
 <c:if test="${not empty pageJs}">
-    <script src="${ctx}/static/js/${pageJs}.js"></script>
+    <script src="${ctx}/static/js/${pageJs}.js?v=${buildVersion}"></script>
 </c:if>
 </body>
 </html>
