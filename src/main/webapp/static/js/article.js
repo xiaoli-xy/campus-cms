@@ -288,28 +288,27 @@
         $('#drawer, #drawerMask').addClass('show');
 
         App.get('/articles/' + id).then(function (a) {
-            var tagHtml = (a.tagIds && a.tagIds.length)
-                ? '' // 详情里用 tags 接口更准，这里简化只显示流程信息
-                : '';
-
             $('#drawerTitle').text(a.title);
             $('#drawerBody').html(
-                '<div style="margin-bottom:16px">'
-                + '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">'
+                '<div class="detail-meta" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">'
                 + App.statusBadge(a.status)
-                + '<span class="cell-muted">' + App.escape(a.categoryName || '-') + ' · '
-                + App.escape(a.authorName || '-') + ' · 浏览 ' + (a.viewCount || 0) + '</span></div>'
-                + '<div class="cell-muted">创建：' + App.fmtTime(a.createTime)
-                + '　发布：' + App.fmtTime(a.publishTime) + '</div>'
+                + '<span class="cell-muted">' + App.escape(a.categoryName || '未分类') + '</span>'
+                + '<span class="cell-muted">· ' + App.escape(a.authorName || '-') + '</span>'
+                + '<span class="cell-muted">· 浏览 ' + (a.viewCount || 0) + '</span>'
                 + '</div>'
-                + (a.summary ? '<p class="cell-muted">摘要：' + App.escape(a.summary) + '</p>' : '')
-                + '<div style="border:1px solid #ebe6db;border-radius:2px;padding:14px;max-height:200px;overflow:auto;margin-bottom:18px">'
-                + (a.content || '（无正文）') + '</div>'
-                + '<h4 style="font-size:14px;margin:18px 0 12px">状态轨迹</h4>'
+                + '<div class="cell-muted" style="margin-bottom:2px">创建 '
+                + App.fmtTime(a.createTime)
+                + (a.publishTime ? '　发布 ' + App.fmtTime(a.publishTime) : '　尚未发布')
+                + '</div>'
+                + (a.summary ? '<div class="detail-summary">' + App.escape(a.summary) + '</div>' : '')
+                + '<article class="article-read">'
+                + (a.content && $.trim(a.content).length ? a.content : '<p class="cell-muted">（本篇暂无正文）</p>')
+                + '</article>'
+                + '<h4 style="font-size:14px;margin:22px 0 12px">状态轨迹</h4>'
                 + '<ul class="timeline" id="flowList"><li class="cell-muted">加载中…</li></ul>'
-                + '<h4 style="font-size:14px;margin:18px 0 12px">审批记录</h4>'
+                + '<h4 style="font-size:14px;margin:22px 0 12px">审批记录</h4>'
                 + '<div id="recordList" class="cell-muted">加载中…</div>'
-                + '<h4 style="font-size:14px;margin:18px 0 12px">版本历史</h4>'
+                + '<h4 style="font-size:14px;margin:22px 0 12px">版本历史</h4>'
                 + '<div id="versionList" class="cell-muted">加载中…</div>'
             );
 

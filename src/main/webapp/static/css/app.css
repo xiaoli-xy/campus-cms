@@ -637,3 +637,54 @@ a {
         border-bottom: 1px solid var(--line-2);
     }
 }
+
+/* ---------------- 文章详情：阅读区 ---------------- */
+.detail-summary {
+    margin: 12px 0 14px;
+    padding: 10px 14px;
+    background: #f7f4ee;
+    border-left: 3px solid var(--brand);
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--ink-2);
+}
+
+.article-read {
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--card);
+    padding: 20px 22px;
+    max-height: 460px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.95;
+    color: var(--ink);
+}
+
+.article-read p {
+    margin: 0 0 13px;
+}
+
+.article-read p:last-child {
+    margin-bottom: 0;
+}
+
+.article-read h1,
+.article-read h2,
+.article-read h3 {
+    margin: 16px 0 9px;
+    font-family: var(--serif);
+    color: var(--brand-dk);
+}
+
+.article-read img {
+    max-width: 100%;
+    height: auto;
+}
+
+.article-read blockquote {
+    margin: 0 0 13px;
+    padding-left: 14px;
+    border-left: 3px solid var(--line);
+    color: var(--ink-3);
+}
