@@ -772,10 +772,12 @@ a {
     grid-template-columns: 1fr 1fr;
     gap: 18px;
     margin-bottom: 18px;
+    align-items: start;
 }
 
 .chart-grid > .card {
     margin-bottom: 0;
+    min-height: 292px;
 }
 
 @media (max-width: 1100px) {
@@ -787,13 +789,15 @@ a {
 .donut-wrap {
     display: flex;
     align-items: center;
-    gap: 18px;
+    justify-content: center;
+    gap: 34px;
     flex-wrap: wrap;
+    min-height: 228px;
 }
 
 .donut {
-    width: 160px;
-    height: 160px;
+    width: 196px;
+    height: 196px;
     flex-shrink: 0;
 }
 
@@ -818,8 +822,8 @@ a {
 }
 
 .legend {
-    flex: 1;
-    min-width: 140px;
+    flex: 0 1 230px;
+    max-width: 230px;
 }
 
 .legend-item {
@@ -857,8 +861,10 @@ a {
 
 .barchart {
     width: 100%;
+    max-width: 520px;
     height: auto;
     display: block;
+    margin: 0 auto;
 }
 
 .barchart .bar {
